@@ -2,7 +2,7 @@
   "name": "qa-agents",
   "private": true,
   "version": "0.1.0",
-  "description": "Always-on QA agents for Crucible Lab apps and clients. Playwright drivers, escape tests, deduplicated GitHub issues.",
+  "description": "Always-on QA agents for Crucible Lab apps and clients. Playwright drivers, escape tests, checkout checks, deduplicated GitHub issues, one daily summary.",
   "type": "module",
   "engines": {
     "node": ">=20"
@@ -12,7 +12,8 @@
     "qa": "playwright test",
     "qa:watchsafe": "QA_APP=watchsafe playwright test",
     "qa:watchsafe:tablets": "QA_APP=watchsafe playwright test --project='ipad*' --project='android-tablet*'",
-    "qa:watchsafe:public": "QA_APP=watchsafe playwright test apps/watchsafe/tests/public-site.spec.js"
+    "qa:watchsafe:public": "QA_APP=watchsafe playwright test apps/watchsafe/tests/public-site.spec.js",
+    "qa:digest": "node engine/digest.js"
   },
   "devDependencies": {
     "@playwright/test": "1.63.0"

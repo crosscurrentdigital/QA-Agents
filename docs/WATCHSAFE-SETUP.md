@@ -32,7 +32,7 @@ Settings → Secrets and variables → Actions → New repository secret:
 
 ## 3. Run it
 
-Actions → WatchSafe QA → Run workflow. Leave devices blank for the full run, or type `tablet`.
+Actions → App QA → Run workflow. Type `watchsafe` under apps (or leave it blank for every app). Leave devices blank for the full run, or type `tablet`.
 
 ## What runs
 

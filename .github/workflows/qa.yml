@@ -1,0 +1,140 @@
+name: App QA
+
+# Live-site checks for every app, then one daily summary. Each app runs in its own job, so one
+# broken app never hides the others. Pull requests that touch the engine or a pack run the
+# public checks in dry-run mode (no issues filed) to prove the change before it merges.
+
+on:
+  schedule:
+    - cron: '0 12 * * *' # daily, 5am Mountain (6am in summer)
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: 'Apps to run, comma separated (blank = all)'
+        required: false
+        default: ''
+      devices:
+        description: 'tablet, phone, or device names (blank = all, tablets first)'
+        required: false
+        default: ''
+      dry_run:
+        description: 'true = report in the run summary only, file no issues'
+        required: false
+        default: 'false'
+  pull_request:
+    paths:
+      - 'engine/**'
+      - 'apps/**'
+      - 'playwright.config.js'
+      - 'package*.json'
+      - '.github/workflows/qa.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: app-qa-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  engine:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install chromium
+      - run: npm run test:engine
+
+  qa:
+    needs: engine
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        app: [watchsafe, bundle, keepsakevault, scriptloop, rainbowscript, organizeme, waysteward, bizpilot]
+    env:
+      QA_APP: ${{ matrix.app }}
+      QA_DEVICES: ${{ inputs.devices }}
+      # Pull requests and manual dry runs never file issues.
+      QA_DRY_RUN: ${{ (github.event_name == 'pull_request' || inputs.dry_run == 'true') && '1' || '' }}
+      # One fine-grained token with Issues: read and write on every app repo (see docs/APPS.md).
+      GITHUB_TOKEN: ${{ secrets.QA_ISSUES_TOKEN }}
+      GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # WatchSafe's QA family (docs/WATCHSAFE-SETUP.md).
+      QA_WATCHSAFE_PARENT_EMAIL: ${{ secrets.QA_WATCHSAFE_PARENT_EMAIL }}
+      QA_WATCHSAFE_PARENT_PASSWORD: ${{ secrets.QA_WATCHSAFE_PARENT_PASSWORD }}
+      QA_WATCHSAFE_CHILD_ID: ${{ secrets.QA_WATCHSAFE_CHILD_ID }}
+      QA_WATCHSAFE_APPROVED_VIDEO_ID: ${{ secrets.QA_WATCHSAFE_APPROVED_VIDEO_ID }}
+      QA_WATCHSAFE_OTHER_FAMILY_CHILD_ID: ${{ secrets.QA_WATCHSAFE_OTHER_FAMILY_CHILD_ID }}
+      # One QA account on the shared CrucibleLab-ID login covers every app on it.
+      QA_SSO_EMAIL: ${{ secrets.QA_SSO_EMAIL }}
+      QA_SSO_PASSWORD: ${{ secrets.QA_SSO_PASSWORD }}
+      # Apps with their own login.
+      QA_WAYSTEWARD_EMAIL: ${{ secrets.QA_WAYSTEWARD_EMAIL }}
+      QA_WAYSTEWARD_PASSWORD: ${{ secrets.QA_WAYSTEWARD_PASSWORD }}
+      QA_BIZPILOT_EMAIL: ${{ secrets.QA_BIZPILOT_EMAIL }}
+      QA_BIZPILOT_PASSWORD: ${{ secrets.QA_BIZPILOT_PASSWORD }}
+    steps:
+      - name: Skip apps not asked for
+        id: pick
+        run: |
+          wanted="${{ inputs.apps }}"
+          if [ -z "$wanted" ] || echo ",$wanted," | tr -d ' ' | grep -q ",${{ matrix.app }},"; then
+            echo "run=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.pick.outputs.run == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.pick.outputs.run == 'true'
+        with:
+          node-version: 22
+          cache: npm
+      - if: steps.pick.outputs.run == 'true'
+        run: npm ci
+      - if: steps.pick.outputs.run == 'true'
+        run: npx playwright install --with-deps chromium webkit
+      - name: Run ${{ matrix.app }} checks
+        if: steps.pick.outputs.run == 'true'
+        run: npx playwright test
+      - name: Run summary
+        if: always() && steps.pick.outputs.run == 'true'
+        run: cat qa-results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pick.outputs.run == 'true'
+        with:
+          name: qa-results-${{ matrix.app }}
+          path: qa-results/
+          retention-days: 14
+
+  summary:
+    needs: qa
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      QA_DRY_RUN: ${{ (github.event_name != 'schedule' && inputs.dry_run != 'false') && '1' || '' }}
+      GITHUB_TOKEN: ${{ secrets.QA_ISSUES_TOKEN }}
+      # Private repo that gets one "QA daily summary" issue a day (yesterday's is closed).
+      QA_DIGEST_REPO: ${{ vars.QA_DIGEST_REPO || 'crosscurrentdigital/crucible-ops' }}
+      GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: qa-results-*
+          path: results
+      - name: Daily summary
+        run: |
+          node engine/digest.js results/* || true
+          cat digest.md >> "$GITHUB_STEP_SUMMARY" || true
