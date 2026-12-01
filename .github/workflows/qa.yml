@@ -125,6 +125,9 @@ jobs:
       # Private repo that gets one "QA daily summary" issue a day (yesterday's is closed).
       QA_DIGEST_REPO: ${{ vars.QA_DIGEST_REPO || 'crosscurrentdigital/crucible-ops' }}
       GITHUB_RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+      # OrganizeMe HQ's QA tab (/hq). Skipped when the token is unset and on pull requests.
+      HQ_QA_INGEST_URL: ${{ vars.HQ_QA_INGEST_URL || 'https://organizemehq.com/.netlify/functions/hq-qa-ingest' }}
+      HQ_QA_INGEST_TOKEN: ${{ secrets.HQ_QA_INGEST_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4

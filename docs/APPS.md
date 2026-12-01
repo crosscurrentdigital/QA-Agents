@@ -55,6 +55,18 @@ it opens a "QA daily summary" issue in `crosscurrentdigital/crucible-ops` (chang
 day. Its title says "all clear" or "needs a look". Individual problems are filed once in each
 app's own repo and never duplicated; a repeat sighting adds at most one comment a day.
 
+## The QA tab in OrganizeMe HQ
+
+After each scheduled or manual run, the summary job also sends a results file (`digest.json`:
+per app status, counts, and finding titles with issue links, no screenshots) to OrganizeMe's
+admin-only `/hq` page, QA tab. One green, amber or red tile per app, and a Run now button.
+
+Setup: generate one random token and put the same value in two places.
+- GitHub, this repo: Settings → Secrets and variables → Actions → secret `HQ_QA_INGEST_TOKEN`.
+- Netlify, OrganizeMe site: env var `HQ_QA_INGEST_TOKEN`.
+
+Without the secret the summary job skips this step. Pull request runs are never sent.
+
 ## Add an app
 
 1. `apps/<name>/app.config.js`: `app`, `baseURL`, `reportRepo`, `publicPages`, and optionally
