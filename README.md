@@ -2,12 +2,13 @@
 
 Always-on AI QA agents for apps on real TVs, phones and browsers. They drive each app the way a person would (with a remote on TV), judge the UI and UX, record proof (video, screenshots, logs), and file deduplicated bug reports. Review-only fix PRs and support-reply drafts come later, as opt-in additions.
 
-**Status:** first app live in code (2026-10-30). WatchSafe escape test, tablet checks and public-site checks run daily on GitHub Actions. Setup: [WATCHSAFE-SETUP.md](docs/WATCHSAFE-SETUP.md).
+**Status:** eight app packs run daily on GitHub Actions against the live apps (2026-12-01): WatchSafe (escape test, tablets, playback), the $199.99 bundle funnel, KeepsakeVault, ScriptLoop, Rainbow Script, OrganizeMe, Waysteward and BizPilotAI, with one daily summary. What runs and how to add an app: [APPS.md](docs/APPS.md). WatchSafe setup: [WATCHSAFE-SETUP.md](docs/WATCHSAFE-SETUP.md).
 
 ## How it's laid out
 
-- `engine/`: shared pieces every app uses. Tablet-first device matrix, findings and fingerprints, escape watcher and embed checks, layout checks, and a Playwright reporter that files deduplicated GitHub issues.
-- `apps/<app>/`: one folder per app. `app.config.js` (URLs, QA accounts, budgets), `global-setup.js` (signs in once per run) and `tests/`.
+- `engine/`: shared pieces every app uses. Tablet-first device matrix, findings and fingerprints, escape watcher and embed checks, layout checks, a Playwright reporter that files deduplicated GitHub issues, and the daily summary.
+- `engine/packs/`: checks any app gets from its config alone (public site, checkout links, shared login, signed-in pages).
+- `apps/<app>/`: one folder per app. `app.config.js` (URLs, pages, QA login) and `tests/`. An app's own `global-setup.js` is optional; the engine signs the QA account in once per run otherwise.
 - Run one app: `QA_APP=watchsafe npx playwright test`. Narrow devices with `QA_DEVICES=tablet`. Engine unit tests: `npm run test:engine`.
 
 - [Scope](docs/SCOPE.md): who it's for (Enjoy Movies Your Way, the Forge, DFE), how it works, phases, pricing, risks, and open questions.

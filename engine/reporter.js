@@ -10,10 +10,22 @@ export default class QaReporter {
   constructor(options = {}) {
     this.app = options.app || process.env.QA_APP || 'unknown';
     this.outDir = options.outDir || 'qa-results';
+    this.reportRepo = options.reportRepo || null;
     this.findings = [];
+    this.counts = {};
   }
 
   onTestEnd(test, result) {
+    // Count final outcomes only (a retried test reports once per attempt).
+    if (['passed', 'skipped'].includes(result.status) || result.retry >= (test.retries || 0)) {
+      // A check that runs once per run is skipped on the other devices by design; don't count it.
+      const once = (result.annotations || test.annotations || []).some(
+        (a) => a.type === 'skip' && /runs once per run/i.test(a.description || '')
+      );
+      if (result.status === 'skipped' && once) return;
+      const key = result.status === 'timedOut' || result.status === 'interrupted' ? 'failed' : result.status;
+      this.counts[key] = (this.counts[key] || 0) + 1;
+    }
     const project = test.parent?.project?.()?.name || 'unknown';
     const recorded = findingsFromAnnotations(result.annotations?.length ? result.annotations : test.annotations);
     this.findings.push(...recorded);
@@ -45,8 +57,12 @@ export default class QaReporter {
     fs.mkdirSync(this.outDir, { recursive: true });
     fs.writeFileSync(path.join(this.outDir, 'findings.json'), JSON.stringify(merged, null, 2));
     fs.writeFileSync(path.join(this.outDir, 'summary.md'), summaryMarkdown(this.app, result.status, merged));
+    fs.writeFileSync(
+      path.join(this.outDir, 'run.json'),
+      JSON.stringify({ app: this.app, status: result.status, counts: this.counts, at: new Date().toISOString() }, null, 2)
+    );
 
-    const repo = process.env.QA_REPORT_REPO;
+    const repo = process.env.QA_REPORT_REPO || this.reportRepo;
     const token = process.env.GITHUB_TOKEN;
     const toFile = merged.filter((f) => ISSUE_SEVERITIES.has(f.severity));
     if (process.env.QA_DRY_RUN === '1') return; // summary + findings.json only, no issues
