@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import { withDefaults, qaCredentials, loadAppConfig } from '../app-config.js';
 import { parseMoney, showsAmount, scheduledPrice, formatCents } from '../money.js';
 import { classifyOriginProbe } from '../packs/sso.js';
-import { digestMarkdown, loadRun } from '../digest.js';
+import { digestMarkdown, digestJson, loadRun, sendToHq } from '../digest.js';
 
 test('every app pack has a valid config and a spec', async () => {
   const apps = fs.readdirSync('apps').filter((a) => fs.existsSync(`apps/${a}/app.config.js`));
@@ -87,4 +87,39 @@ test('a job that wrote nothing still shows in the summary', () => {
   const run = loadRun('/nonexistent/qa-results-scriptloop');
   assert.equal(run.app, 'scriptloop');
   assert.equal(run.status, 'no results');
+});
+
+test('HQ digest keeps titles and issue links, clips details, drops info findings', () => {
+  const runs = [
+    {
+      app: 'bundle',
+      status: 'failed',
+      counts: { passed: 8, failed: 1 },
+      findings: [
+        { severity: 'info', title: 'note', fingerprint: 'i1' },
+        { severity: 'p0', title: 'Price mismatch', details: 'x'.repeat(1000), device: 'iphone', fingerprint: 'f1' },
+      ],
+      issues: [{ fingerprint: 'f1', url: 'https://github.com/x/y/issues/1' }],
+    },
+    { app: 'watchsafe', status: 'passed', counts: { passed: 190, skipped: 56 }, findings: [], issues: [] },
+  ];
+  const out = digestJson(runs, { date: '2026-12-01', runId: 42, event: 'schedule', generatedAt: 't' });
+  assert.equal(out.version, 1);
+  assert.equal(out.runId, '42');
+  assert.deepEqual(out.runs.map((r) => r.app), ['bundle', 'watchsafe']);
+  assert.equal(out.runs[0].findings.length, 1);
+  assert.equal(out.runs[0].findings[0].issueUrl, 'https://github.com/x/y/issues/1');
+  assert.deepEqual(out.runs[0].findings[0].devices, ['iphone']);
+  assert.ok(out.runs[0].findings[0].details.length <= 400);
+  assert.deepEqual(out.runs[1].counts, { passed: 190, failed: 0, skipped: 56, flaky: 0 });
+});
+
+test('sendToHq posts with the bearer token and throws on a refusal', async () => {
+  const calls = [];
+  const ok = async (url, init) => (calls.push({ url, init }), { ok: true, status: 200 });
+  assert.equal(await sendToHq({ url: 'https://hq/x', token: 't0k', payload: { a: 1 }, fetchImpl: ok }), 200);
+  assert.equal(calls[0].init.headers.Authorization, 'Bearer t0k');
+  assert.equal(calls[0].init.body, '{"a":1}');
+  const no = async () => ({ ok: false, status: 401 });
+  await assert.rejects(sendToHq({ url: 'u', token: 't', payload: {}, fetchImpl: no }), /401/);
 });
