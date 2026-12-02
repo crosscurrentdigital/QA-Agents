@@ -44,3 +44,4 @@ export function qaCredentials(config, env = process.env) {
 
 export const storageStatePath = (app) => `.auth/${app}.json`;
 export const loginErrorPath = (app) => `.auth/${app}-login-error.txt`;
+export const loginEvidencePath = (app) => `.auth/${app}-login-evidence.json`;

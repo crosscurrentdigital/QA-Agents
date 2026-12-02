@@ -31,9 +31,10 @@ export async function recordFinding(testInfo, finding) {
     fingerprint: fingerprint(finding),
     at: new Date().toISOString(),
   };
-  full.evidence = testInfo.captureQaEvidence
+  const captured = testInfo.captureQaEvidence
     ? [await testInfo.captureQaEvidence(`qa-${full.fingerprint}`)]
     : [{ status: 'unavailable', reason: 'No browser fixture for this check.' }];
+  full.evidence = [...(finding.evidence || []), ...captured];
   testInfo.annotations.push({ type: ANNOTATION, description: JSON.stringify(full) });
   return full;
 }

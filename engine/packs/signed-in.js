@@ -3,7 +3,7 @@ import { recordFinding } from '../findings.js';
 import { collectPageErrors, onlyOnFirstDevice, settle } from '../helpers.js';
 import { hasHorizontalOverflow } from '../layout.js';
 import { isTablet } from '../devices.js';
-import { signedIn, loginError, isSignedOut } from '../auth.js';
+import { signedIn, loginError, loginEvidence, isSignedOut } from '../auth.js';
 import { qaCredentials } from '../app-config.js';
 
 /**
@@ -26,6 +26,7 @@ export function defineSignedInChecks(config) {
           severity: 'p1',
           title: `QA account can't sign in to ${config.app}`,
           details: '```\n' + error.slice(0, 1200) + '\n```',
+          evidence: loginEvidence(config.app),
           suggestedFix: 'Sign in by hand with the QA account. If that works, the login form changed and the QA selectors need updating.',
         });
       }
