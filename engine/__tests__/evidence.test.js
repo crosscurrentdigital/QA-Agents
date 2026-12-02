@@ -24,6 +24,15 @@ test('a soft finding retains a real masked screenshot before the browser moves o
     assert.equal(f.evidence[0].status, 'captured');
     assert.equal(attachments.length, 1);
     assert.deepEqual([...fs.readFileSync(attachments[0].path).subarray(0, 8)], [137,80,78,71,13,10,26,10]);
+    const box = await page.locator('input').boundingBox();
+    const pixel = await page.evaluate(async ({ src, x, y }) => {
+      const image = new Image(); image.src = src; await image.decode();
+      const canvas = document.createElement('canvas'); canvas.width = image.width; canvas.height = image.height;
+      const context = canvas.getContext('2d'); context.drawImage(image, 0, 0);
+      return [...context.getImageData(x, y, 1, 1).data];
+    }, { src: `data:image/png;base64,${fs.readFileSync(attachments[0].path).toString('base64')}`,
+      x: Math.floor(box.x + box.width / 2), y: Math.floor(box.y + box.height / 2) });
+    assert.deepEqual(pixel, [255, 0, 255, 255], 'password field must be covered by the screenshot mask');
     assert.match(issueBody({ ...f, devices: ['tablet'] }, 'https://github.com/x/y/actions/runs/1'), /Screenshot artifact/);
     await page.goto('about:blank');
     assert.equal((await captureEvidence(page, info)).status, 'unavailable');
