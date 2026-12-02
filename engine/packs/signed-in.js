@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../test.js';
 import { recordFinding } from '../findings.js';
 import { collectPageErrors, onlyOnFirstDevice, settle } from '../helpers.js';
 import { hasHorizontalOverflow } from '../layout.js';
@@ -20,7 +20,7 @@ export function defineSignedInChecks(config) {
       test.skip(!qaCredentials(config), 'No QA login secrets for this app yet');
       const error = loginError(config.app);
       if (error) {
-        recordFinding(test.info(), {
+        await recordFinding(test.info(), {
           app: config.app,
           check: 'auth.login',
           severity: 'p1',
@@ -44,7 +44,7 @@ export function defineSignedInChecks(config) {
           : false;
         const bounced = onLogin || signedOutCopy;
         if (bounced) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'auth.session-lost',
             subject: path,
@@ -55,7 +55,7 @@ export function defineSignedInChecks(config) {
         expect(bounced, `${path} bounced to ${page.url()}`).toBe(false);
         const text = (await page.locator('body').innerText().catch(() => '')).trim();
         if (text.length < 20) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'app.blank-page',
             subject: path,
@@ -65,7 +65,7 @@ export function defineSignedInChecks(config) {
           });
         }
         if (errors.length) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'app.page-error',
             subject: path,
@@ -75,7 +75,7 @@ export function defineSignedInChecks(config) {
           });
         }
         if (isTablet(test.info().project.name) && (await hasHorizontalOverflow(page))) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'layout.horizontal-overflow',
             subject: path,

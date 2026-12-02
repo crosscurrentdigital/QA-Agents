@@ -20,9 +20,9 @@ export function fingerprint({ app, check, subject = '' }) {
 
 /**
  * Record a finding on the current test. Use from specs:
- *   recordFinding(test.info(), { app: 'watchsafe', check: 'player.rel', severity: 'p0', title, details, subject })
+ *   await recordFinding(test.info(), { app: 'watchsafe', check: 'player.rel', severity: 'p0', title, details, subject })
  */
-export function recordFinding(testInfo, finding) {
+export async function recordFinding(testInfo, finding) {
   if (!SEVERITIES.includes(finding.severity)) throw new Error(`Unknown severity: ${finding.severity}`);
   const full = {
     ...finding,
@@ -31,6 +31,9 @@ export function recordFinding(testInfo, finding) {
     fingerprint: fingerprint(finding),
     at: new Date().toISOString(),
   };
+  full.evidence = testInfo.captureQaEvidence
+    ? [await testInfo.captureQaEvidence(`qa-${full.fingerprint}`)]
+    : [{ status: 'unavailable', reason: 'No browser fixture for this check.' }];
   testInfo.annotations.push({ type: ANNOTATION, description: JSON.stringify(full) });
   return full;
 }
@@ -51,6 +54,8 @@ export function mergeFindings(findings) {
       continue;
     }
     if (!existing.devices.includes(f.device)) existing.devices.push(f.device);
+    existing.evidence = [...(existing.evidence || []), ...(f.evidence || [])]
+      .filter((e, i, all) => all.findIndex((a) => JSON.stringify(a) === JSON.stringify(e)) === i);
     if (SEVERITIES.indexOf(f.severity) < SEVERITIES.indexOf(existing.severity)) existing.severity = f.severity;
   }
   return [...byPrint.values()].sort((a, b) => SEVERITIES.indexOf(a.severity) - SEVERITIES.indexOf(b.severity));

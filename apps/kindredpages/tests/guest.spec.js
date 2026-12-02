@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 
 // A fresh browser's local library only. Never scan/upload a photo or invoke Claude.
 test.use({ storageState: { cookies: [], origins: [] } });

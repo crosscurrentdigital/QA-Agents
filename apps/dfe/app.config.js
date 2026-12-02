@@ -9,5 +9,4 @@ export default {
   healthChecks: [{ path: '/api/health' }],
   login: { path: '/login' },
   signedInPages: ['/account', '/my-list'],
-  shareScreenshots: false,
 };

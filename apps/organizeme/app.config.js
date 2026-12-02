@@ -7,7 +7,6 @@ export default {
   baseURL: process.env.QA_ORGANIZEME_BASE_URL || 'https://organizeme.click',
   reportRepo: 'crosscurrentdigital/OrganizeMe',
   sharedLogin: true,
-  shareScreenshots: false,
   publicPages: ['/', '/privacy', '/terms', '/support'],
   login: {
     path: '/',

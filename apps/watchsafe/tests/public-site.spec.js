@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 import { recordFinding } from '../../../engine/findings.js';
 import { config } from './helpers.js';
 
@@ -21,7 +21,7 @@ test.describe('Public site', () => {
       await expect(page.locator('body')).not.toBeEmpty();
       await page.waitForTimeout(1500);
       if (errors.length) {
-        recordFinding(test.info(), {
+        await recordFinding(test.info(), {
           app: config.app,
           check: 'site.page-error',
           subject: path,
@@ -46,7 +46,7 @@ test.describe('Public site', () => {
       .catch(() => {});
     for (const [plan, price] of Object.entries(config.prices)) {
       if (!text.includes(price)) {
-        recordFinding(test.info(), {
+        await recordFinding(test.info(), {
           app: config.app,
           check: 'site.pricing-copy',
           subject: plan,
@@ -67,7 +67,7 @@ test.describe('Public site', () => {
       if (res.status() >= 400) broken.push(`${href} → ${res.status()}`);
     }
     if (broken.length) {
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app,
         check: 'site.broken-links',
         severity: 'p2',

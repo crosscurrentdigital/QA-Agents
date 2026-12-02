@@ -124,6 +124,18 @@ jobs:
           name: qa-results-${{ matrix.app }}
           path: qa-results/
           retention-days: 14
+      - name: Hand existing findings to Carmen
+        if: always() && steps.pick.outputs.run == 'true' && github.event_name != 'pull_request' && inputs.dry_run != 'true'
+        env:
+          QA_CARMEN_INGEST_TOKEN: ${{ secrets.QA_CARMEN_INGEST_TOKEN }}
+        run: node engine/carmen.js
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pick.outputs.run == 'true' && github.event_name != 'pull_request'
+        with:
+          name: qa-handoff-${{ matrix.app }}
+          path: qa-results/carmen.json
+          if-no-files-found: ignore
+          retention-days: 14
 
   summary:
     needs: qa

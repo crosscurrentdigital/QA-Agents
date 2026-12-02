@@ -15,8 +15,6 @@ export const DEFAULTS = {
   ],
   healthChecks: [],
   login: null,
-  // false keeps screenshots of signed-in pages out of the uploaded run results (the repo is public).
-  shareScreenshots: true,
 };
 
 export function withDefaults(config) {

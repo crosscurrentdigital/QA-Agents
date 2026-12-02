@@ -9,8 +9,8 @@ const ownSetup = `./apps/${app}/global-setup.js`;
 const ci = Boolean(process.env.CI);
 
 // This repo is public, so uploaded run results are public too. Traces record request headers
-// (including auth tokens), so CI never keeps them unless asked; screenshots are kept only for
-// apps whose signed-in pages are safe to show.
+// (including auth tokens), so CI never keeps them unless asked. The shared test fixture
+// captures masked screenshots of findings using dedicated synthetic QA accounts.
 const keepTraces = !ci || process.env.QA_TRACES === '1';
 
 export default defineConfig({
@@ -34,7 +34,8 @@ export default defineConfig({
   use: {
     baseURL: appConfig.baseURL,
     storageState: storageStatePath(app),
-    screenshot: !ci || appConfig.shareScreenshots ? 'only-on-failure' : 'off',
+    // The shared fixture masks inputs and also captures soft findings in passing tests.
+    screenshot: 'off',
     trace: keepTraces ? 'retain-on-failure' : 'off',
     video: keepTraces ? 'retain-on-failure' : 'off',
   },

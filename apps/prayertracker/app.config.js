@@ -9,5 +9,4 @@ export default {
   pageAssertions: { '/': ['input[type="email"]', 'input[type="password"]', 'button[type="submit"]'] },
   login: { path: '/', signedOutSelector: 'input[type="password"]' },
   signedInPages: ['/#/prayers', '/#/profile', '/#/settings', '/#/calendar'],
-  shareScreenshots: false,
 };

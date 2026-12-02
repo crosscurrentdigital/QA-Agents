@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 
 test.use({ storageState: { cookies: [], origins: [] } });
 test('movies catalog offers title details without starting playback', async ({ page }) => {

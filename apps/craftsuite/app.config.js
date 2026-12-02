@@ -7,5 +7,4 @@ export default {
   pageAssertions: { '/login': ['#login-username', '#login-password', 'button[type="submit"]'] },
   login: { path: '/login', email: '#login-username', password: '#login-password' },
   signedInPages: ['/', '/products', '/materials', '/inventory', '/sales', '/expenses', '/account'],
-  shareScreenshots: false,
 };

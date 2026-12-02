@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../test.js';
 import { recordFinding } from '../findings.js';
 import { onlyOnFirstDevice, settle } from '../helpers.js';
 import { parseMoney, formatCents, scheduledPrice, showsAmount } from '../money.js';
@@ -29,7 +29,7 @@ export function defineCheckoutLinkChecks(config) {
           .toContain(price)
           .catch(() => {});
         if (!showsAmount(text, parseMoney(price)[0])) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'checkout.headline-price',
             subject: path,
@@ -60,7 +60,7 @@ export function defineCheckoutLinkChecks(config) {
         );
         const unique = [...new Map(cards.map((c) => [c.url, c])).values()];
         if (unique.length === 0) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'checkout.no-links',
             subject: path,
@@ -93,7 +93,7 @@ export function defineCheckoutLinkChecks(config) {
             const charged = parseMoney(text)[0];
             if (charged === undefined) {
               // Stripe's page didn't render readable text (bot check or a layout change): a human should look.
-              recordFinding(test.info(), {
+              await recordFinding(test.info(), {
                 app: config.app,
                 check: 'checkout.unreadable',
                 subject: card.url,
@@ -115,7 +115,7 @@ export function defineCheckoutLinkChecks(config) {
           }
         }
         for (const m of mismatches) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'checkout.amount',
             subject: m.card.url,

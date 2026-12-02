@@ -8,5 +8,4 @@ export default {
   pageAssertions: { '/signin': ['input[name="email"]', 'input[name="password"]', 'button[type="submit"]'] },
   login: { path: '/signin', signedOutSelector: 'input[name="password"]' },
   signedInPages: ['/signin'],
-  shareScreenshots: false,
 };

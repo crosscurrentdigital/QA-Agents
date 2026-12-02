@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 
 // Local UI only: no guesses, hints, leaderboard writes or ad playback.
 test.use({ storageState: { cookies: [], origins: [] } });

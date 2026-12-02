@@ -6,5 +6,4 @@ export default {
   publicPages: ['/'],
   pageAssertions: { '/': ['button[aria-label="Show game instructions"]', 'button[aria-label="Open settings"]'] },
   healthChecks: [{ path: '/api/health' }],
-  shareScreenshots: false,
 };

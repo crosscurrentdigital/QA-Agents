@@ -28,6 +28,8 @@ export default class QaReporter {
     }
     const project = test.parent?.project?.()?.name || 'unknown';
     const recorded = findingsFromAnnotations(result.annotations?.length ? result.annotations : test.annotations);
+    const failureEvidence = (result.annotations || []).filter(a => a.type === 'qa-evidence')
+      .map(a => JSON.parse(a.description));
     this.findings.push(...recorded);
     const failed = result.status === 'failed' || result.status === 'timedOut';
     if (failed && !recorded.some((f) => f.severity === 'p0' || f.severity === 'p1')) {
@@ -48,6 +50,7 @@ export default class QaReporter {
         test: test.titlePath().join(' › '),
         fingerprint: fingerprint({ app: this.app, check, subject: '' }),
         at: new Date().toISOString(),
+        evidence: failureEvidence,
       });
     }
   }

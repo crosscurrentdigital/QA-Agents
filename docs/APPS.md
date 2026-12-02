@@ -50,7 +50,10 @@ Devices: iPad and Android tablet in both orientations first, then iPhone and And
 The entry-control assertions wait for actual forms, so a 200 response with only a loading
 screen does not pass. Same-URL login apps use `login.signedOutSelector` to detect lost
 sessions; PrayerTracker pages use `/#/...` and ColumnWell uses `/signin`, not `/app`.
-All six packs disable CI screenshots; traces and videos remain off by default in CI.
+Every pack captures masked screenshots for findings and unexpected failures using `engine/test.js`;
+traces and videos remain off by default in CI. Use dedicated synthetic accounts only.
+Carmen scopes/builds fixes and merges after independent review through the guarded
+[handoff](CARMEN-QA.md). API-only failures explicitly record that no browser screenshot exists.
 App-specific flow assertion failures remain harness findings in the run summary until
 reproduced; explicit page/control/health findings use the shared issue reporter.
 
@@ -105,7 +108,8 @@ Without the secret the summary job skips this step. Pull request runs are never 
    results before anything files issues.
 
 App-specific journeys (like WatchSafe's escape test) go in their own spec files next to
-`standard.spec.js`, using `recordFinding` from `engine/findings.js`.
+`standard.spec.js`. Import `test`/`expect` from `engine/test.js` and **await** `recordFinding`
+from `engine/findings.js` so the evidence is captured before navigating away.
 
 ## Running locally
 

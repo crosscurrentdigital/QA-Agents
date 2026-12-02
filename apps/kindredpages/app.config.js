@@ -8,5 +8,4 @@ export default {
   pageAssertions: { '/': ['#auth-email', '#auth-password', '.auth-local'] },
   login: { path: '/', email: '#auth-email', password: '#auth-password', submit: '.auth-submit', signedOutSelector: '#auth-password' },
   signedInPages: ['/'],
-  shareScreenshots: false,
 };
