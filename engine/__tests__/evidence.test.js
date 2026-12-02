@@ -75,3 +75,24 @@ test('real Playwright fixture captures soft findings and unexpected failures in 
     assert.deepEqual(run.counts,{passed:1,failed:1});
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }
 });
+
+test('a real passing soft-finding check exits failed when issue delivery is blocked', async () => {
+  const { execFile } = await import('node:child_process');
+  const { promisify } = await import('node:util');
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'qa-delivery-control-'));
+  try {
+    const config = { testDir: path.resolve('engine/__tests__/fixtures'), outputDir: path.join(dir, 'artifacts'),
+      reporter: [[path.resolve('engine/reporter.js'), { app: 'fixture', outDir: dir, reportRepo: 'fixture/repo' }]] };
+    const file = path.join(dir, 'playwright.config.cjs');
+    fs.writeFileSync(file, `module.exports = ${JSON.stringify(config)}`);
+    await assert.rejects(promisify(execFile)(process.execPath,
+      ['node_modules/@playwright/test/cli.js', 'test', '--config', file, '--grep', 'soft finding control'],
+      { env: { ...process.env, QA_DRY_RUN: '', GITHUB_EVENT_NAME: 'workflow_dispatch', GITHUB_TOKEN: '' }, timeout: 30000 }),
+    error => error.code === 1);
+    assert.deepEqual(JSON.parse(fs.readFileSync(path.join(dir, 'run.json'))).counts, { passed: 1 });
+    assert.equal(JSON.parse(fs.readFileSync(path.join(dir, 'reporting.json'))).status, 'blocked');
+    const findings = JSON.parse(fs.readFileSync(path.join(dir, 'findings.json')));
+    assert.equal(findings[0].severity, 'p2');
+    assert.equal(findings[0].evidence[0].status, 'captured');
+  } finally { fs.rmSync(dir, { recursive: true, force: true }); }
+});
