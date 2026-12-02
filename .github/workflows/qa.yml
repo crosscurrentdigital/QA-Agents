@@ -57,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [watchsafe, bundle, keepsakevault, scriptloop, rainbowscript, organizeme, waysteward, bizpilot]
+        app: [watchsafe, bundle, keepsakevault, scriptloop, rainbowscript, organizeme, waysteward, bizpilot, logicolor, craftsuite, columnwell, kindredpages, prayertracker, dfe]
     env:
       QA_APP: ${{ matrix.app }}
       QA_DEVICES: ${{ inputs.devices }}
@@ -80,6 +80,17 @@ jobs:
       QA_WAYSTEWARD_PASSWORD: ${{ secrets.QA_WAYSTEWARD_PASSWORD }}
       QA_BIZPILOT_EMAIL: ${{ secrets.QA_BIZPILOT_EMAIL }}
       QA_BIZPILOT_PASSWORD: ${{ secrets.QA_BIZPILOT_PASSWORD }}
+      # New app accounts. Shared-login apps can fall back to QA_SSO_*.
+      QA_CRAFTSUITE_EMAIL: ${{ secrets.QA_CRAFTSUITE_EMAIL }}
+      QA_CRAFTSUITE_PASSWORD: ${{ secrets.QA_CRAFTSUITE_PASSWORD }}
+      QA_COLUMNWELL_EMAIL: ${{ secrets.QA_COLUMNWELL_EMAIL }}
+      QA_COLUMNWELL_PASSWORD: ${{ secrets.QA_COLUMNWELL_PASSWORD }}
+      QA_KINDREDPAGES_EMAIL: ${{ secrets.QA_KINDREDPAGES_EMAIL }}
+      QA_KINDREDPAGES_PASSWORD: ${{ secrets.QA_KINDREDPAGES_PASSWORD }}
+      QA_PRAYERTRACKER_EMAIL: ${{ secrets.QA_PRAYERTRACKER_EMAIL }}
+      QA_PRAYERTRACKER_PASSWORD: ${{ secrets.QA_PRAYERTRACKER_PASSWORD }}
+      QA_DFE_EMAIL: ${{ secrets.QA_DFE_EMAIL }}
+      QA_DFE_PASSWORD: ${{ secrets.QA_DFE_PASSWORD }}
     steps:
       - name: Skip apps not asked for
         id: pick

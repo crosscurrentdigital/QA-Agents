@@ -3,7 +3,7 @@ import { recordFinding } from '../findings.js';
 import { collectPageErrors, onlyOnFirstDevice, settle } from '../helpers.js';
 import { hasHorizontalOverflow } from '../layout.js';
 import { isTablet } from '../devices.js';
-import { signedIn, loginError } from '../auth.js';
+import { signedIn, loginError, isSignedOut } from '../auth.js';
 import { qaCredentials } from '../app-config.js';
 
 /**
@@ -13,7 +13,6 @@ import { qaCredentials } from '../app-config.js';
  */
 export function defineSignedInChecks(config) {
   if (!config.login) return;
-  const loginPath = config.login.path || '/login';
 
   test.describe(`${config.app}: signed in`, () => {
     test('QA account can sign in', async () => {
@@ -39,7 +38,7 @@ export function defineSignedInChecks(config) {
         const errors = collectPageErrors(page, config.ignoredPageErrors);
         await page.goto(path, { waitUntil: 'domcontentloaded' });
         await settle(page, 2500);
-        const onLogin = loginPath !== '/' && new URL(page.url()).pathname.startsWith(loginPath);
+        const onLogin = await isSignedOut(page, config.login);
         const signedOutCopy = config.login.signedOutText
           ? new RegExp(config.login.signedOutText, 'i').test(await page.locator('body').innerText().catch(() => ''))
           : false;

@@ -31,6 +31,28 @@ Devices: iPad and Android tablet in both orientations first, then iPhone and And
 | OrganizeMe | `apps/organizeme` | organizeme.click | OrganizeMe | shared QA account |
 | Waysteward | `apps/waysteward` | waysteward.app | RouteCaster | its own QA account |
 | BizPilotAI | `apps/bizpilot` | bizpilotai.app | BizPilotAI.app | its own QA account |
+| LogiColor | `apps/logicolor` | logicolor.app | LogiColor | guest only |
+| CraftSuite | `apps/craftsuite` | craftsuite.app | craftsuite | its own QA account |
+| ColumnWell | `apps/columnwell` | columnwell.com | bookkeeping-workspace | its own QA workspace |
+| KindredPages | `apps/kindredpages` | kindredpages.app | KindredPages | shared QA account |
+| PrayerTracker | `apps/prayertracker` | prayertracker.app | PrayerTracker.app | shared QA account |
+| DFE | `apps/dfe` | app.watchdfe.com | DFE-MVP | its own QA account |
+
+### Initial coverage for the six new packs
+
+- **LogiColor:** guest game controls, API liveness, decline optional tracking, open instructions. No guesses, hints, leaderboard submissions, account changes or ads.
+- **CraftSuite:** login/signup/recovery and legal/support pages; signed-in products, materials, inventory, sales, expenses and account views when credentials exist. No creation or exports.
+- **ColumnWell:** marketing, pricing, help/legal pages and the real `/signin` form; read-only workspace entry with a synthetic QA account. No bank connection, imports, journal posting, email or payouts.
+- **KindredPages:** sign-in, legal/support pages and local guest library surviving reload; shared-account library entry when configured. No photo scans, Claude calls or household edits.
+- **PrayerTracker:** real login controls, hash-routed legal pages and signed-in prayers/profile/settings/calendar views. No prayer writes, group joins or notifications.
+- **DFE:** public catalog categories, subscription/login/legal pages, API liveness and catalog-to-title details. No video playback, billing, publishing or partner operations. TV hardware is not covered by browser emulation.
+
+The entry-control assertions wait for actual forms, so a 200 response with only a loading
+screen does not pass. Same-URL login apps use `login.signedOutSelector` to detect lost
+sessions; PrayerTracker pages use `/#/...` and ColumnWell uses `/signin`, not `/app`.
+All six packs disable CI screenshots; traces and videos remain off by default in CI.
+App-specific flow assertion failures remain harness findings in the run summary until
+reproduced; explicit page/control/health findings use the shared issue reporter.
 
 ## One-time setup (about 20 minutes)
 
@@ -38,10 +60,15 @@ Settings → Secrets and variables → Actions in this repo:
 
 | Secret | What |
 | --- | --- |
-| `QA_ISSUES_TOKEN` | Fine-grained GitHub token, **Issues: read and write** on WatchSafe, KeepsakeVault, ScriptLoop, rainbow-script, OrganizeMe, RouteCaster, BizPilotAI.app and crucible-ops. Without it, findings appear only in the run summary. |
-| `QA_SSO_EMAIL` / `QA_SSO_PASSWORD` | One QA account on the shared login (CrucibleLab-ID), e.g. `claton+qatest1@cruciblelab.org` with its email confirmed. Covers KeepsakeVault, ScriptLoop and OrganizeMe. **Never use a real account**: run results are public. |
+| `QA_ISSUES_TOKEN` | Fine-grained GitHub token, **Issues: read and write** on WatchSafe, KeepsakeVault, ScriptLoop, rainbow-script, OrganizeMe, RouteCaster, BizPilotAI.app, LogiColor, craftsuite, bookkeeping-workspace, KindredPages, PrayerTracker.app, DFE-MVP and crucible-ops. Without it, findings appear only in the run summary. |
+| `QA_SSO_EMAIL` / `QA_SSO_PASSWORD` | One QA account on the shared login (CrucibleLab-ID), e.g. `claton+qatest1@cruciblelab.org` with its email confirmed. Covers KeepsakeVault, ScriptLoop, OrganizeMe, KindredPages and PrayerTracker. **Never use a real account**: run results are public. |
 | `QA_WAYSTEWARD_EMAIL` / `QA_WAYSTEWARD_PASSWORD` | A Waysteward QA account (Waysteward has its own login). |
 | `QA_BIZPILOT_EMAIL` / `QA_BIZPILOT_PASSWORD` | A BizPilotAI QA account. |
+| `QA_CRAFTSUITE_EMAIL` / `QA_CRAFTSUITE_PASSWORD` | Dedicated CraftSuite account; email or username in the email secret. Complete setup first. |
+| `QA_COLUMNWELL_EMAIL` / `QA_COLUMNWELL_PASSWORD` | Dedicated synthetic workspace with no real bank connections or customer books. Password login only; no authenticator challenge. |
+| `QA_DFE_EMAIL` / `QA_DFE_PASSWORD` | Dedicated DFE account. |
+| `QA_KINDREDPAGES_EMAIL` / `QA_KINDREDPAGES_PASSWORD` | Optional override of the shared QA account; use an empty synthetic household. |
+| `QA_PRAYERTRACKER_EMAIL` / `QA_PRAYERTRACKER_PASSWORD` | Optional override of the shared QA account; use synthetic prayers only. |
 | WatchSafe secrets | See [WATCHSAFE-SETUP.md](WATCHSAFE-SETUP.md). |
 
 Without a login, that app's public, checkout and shared-login checks still run; its signed-in
@@ -70,7 +97,7 @@ Without the secret the summary job skips this step. Pull request runs are never 
 ## Add an app
 
 1. `apps/<name>/app.config.js`: `app`, `baseURL`, `reportRepo`, `publicPages`, and optionally
-   `checkoutPages`, `healthChecks`, `login`, `signedInPages`, `sharedLogin: true` (copy one of
+   `checkoutPages`, `healthChecks`, `pageAssertions` (path → required visible selectors), `login`, `signedInPages`, `sharedLogin: true` (copy one of
    the existing configs).
 2. `apps/<name>/tests/standard.spec.js`: the same three lines every app uses.
 3. Add `<name>` to the matrix in `.github/workflows/qa.yml` (a test fails if you forget).

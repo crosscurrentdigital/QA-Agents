@@ -4,6 +4,17 @@ import { qaCredentials, storageStatePath, loginErrorPath } from './app-config.js
 
 const EMPTY = { cookies: [], origins: [] };
 
+/** Same-URL and hash-router apps show login in place; their form is the session signal. */
+export async function isSignedOut(page, login) {
+  if (login.signedOutSelector) {
+    return page.locator(login.signedOutSelector).first().isVisible();
+  }
+  const path = login.path || '/login';
+  const url = new URL(page.url());
+  const target = new URL(path, url.origin);
+  return path !== '/' && url.pathname === target.pathname && (!target.hash || url.hash === target.hash);
+}
+
 /** True when this run signed a QA account in (signed-in checks skip otherwise). */
 export function signedIn(app) {
   try {

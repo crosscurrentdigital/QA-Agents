@@ -32,6 +32,23 @@ export function definePublicSiteChecks(config) {
         }
         expect(status, `${path} status`).toBeLessThan(400);
         await expect(page.locator('body')).not.toBeEmpty();
+        // A SPA fallback or endless loading screen can return 200. Verify the actual
+        // entry controls where the pack supplies them, allowing client auth to settle.
+        for (const selector of config.pageAssertions?.[path] || []) {
+          const ready = await page.locator(selector).first().waitFor({ state: 'visible', timeout: 30_000 })
+            .then(() => true, () => false);
+          if (!ready) {
+            recordFinding(test.info(), {
+              app: config.app,
+              check: 'site.entry-control',
+              subject: `${path} ${selector}`,
+              severity: 'p1',
+              title: `${path} never shows an expected entry control`,
+              details: `Expected visible control: ${selector}`,
+            });
+          }
+          expect(ready, `${path}: ${selector}`).toBe(true);
+        }
         await settle(page);
         const text = (await page.locator('body').innerText().catch(() => '')).trim();
         if (text.length < 20) {
