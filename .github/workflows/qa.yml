@@ -75,6 +75,9 @@ jobs:
       # One QA account on the shared CrucibleLab-ID login covers every app on it.
       QA_SSO_EMAIL: ${{ secrets.QA_SSO_EMAIL }}
       QA_SSO_PASSWORD: ${{ secrets.QA_SSO_PASSWORD }}
+      QA_ORGANIZEME_EMAIL: ${{ secrets.QA_ORGANIZEME_EMAIL }}
+      QA_ORGANIZEME_PASSWORD: ${{ secrets.QA_ORGANIZEME_PASSWORD }}
+      QA_ORGANIZEME_HQ: ${{ vars.QA_ORGANIZEME_HQ }}
       # Apps with their own login.
       QA_WAYSTEWARD_EMAIL: ${{ secrets.QA_WAYSTEWARD_EMAIL }}
       QA_WAYSTEWARD_PASSWORD: ${{ secrets.QA_WAYSTEWARD_PASSWORD }}

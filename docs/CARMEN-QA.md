@@ -29,9 +29,11 @@ findings. Product, money, legal, secret, production-DDL and store-release gates 
   Actions secrets and Crucible-MCP runtime secrets. Do not use the broad MCP control token.
 - Set MCP `QA_CARMEN_REPOS` to the exact approved owning repos. Ensure pipeline registry,
   `FORGE_NATIVE_REPOS`, repo grants, native worker checkout mappings and Carmen's `forge_apps`
-  inventory cover them. KindredPages was absent from the pipeline at initial inspection.
-- Existing `carmen.active` / `carmen.app_merge` are enabled. After deploying and passing a
-  synthetic control, enable `qa.handoff`; `ctl.launch_voice` must also be enabled.
+  inventory cover them. The rollout includes OrganizeMeHQ and BizPilotAI as well as the six new packs. KindredPages was registered during this rollout.
+- Existing `carmen.active` / `carmen.app_merge` are enabled. Keep `qa.handoff` off during
+  deployment/refusal checks. Then allow only a synthetic canary repo, enable `qa.handoff`,
+  prove the full loop and duplicate control, and widen to the eight approved product repos.
+  `ctl.launch_voice` must also be enabled.
 - Configure the dedicated QA accounts in APPS.md and issue-token permissions. This connection
   cannot list or write Actions secrets, so account/token setup must be verified by an operator
   with that permission. All uploaded artifacts in this public repo are public: use only synthetic data.

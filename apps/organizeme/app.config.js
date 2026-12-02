@@ -1,17 +1,16 @@
-// OrganizeMe. Signs in from the navigation's Sign In dialog (no /login page); signed out, the app
-// runs in local mode and says so, which is how a lost session shows up.
-// Use a dedicated QA account, never Claton's: these runs upload screenshots to a public repo,
-// so screenshots stay off for this app.
+// OrganizeMeHQ: guest menu opens the sign-in dialog. Synthetic QA data only.
 export default {
   app: 'organizeme',
-  baseURL: process.env.QA_ORGANIZEME_BASE_URL || 'https://organizeme.click',
+  baseURL: process.env.QA_ORGANIZEME_BASE_URL || 'https://organizemehq.com',
   reportRepo: 'crosscurrentdigital/OrganizeMe',
   sharedLogin: true,
-  publicPages: ['/', '/privacy', '/terms', '/support'],
+  publicPages: ['/', '/welcome', '/privacy', '/terms', '/support', '/delete-account'],
+  pageAssertions: { '/': ['nav[aria-label="Main navigation"]', 'main'] },
   login: {
     path: '/',
-    open: 'button:has-text("Sign In")',
-    signedOutText: 'Local mode only',
+    open: ['button:has-text("Guest")', 'button:has-text("Sign In")'],
+    submit: '[role="dialog"] button:has-text("Sign In")',
+    signedOutSelector: 'button:has-text("Guest")',
   },
-  signedInPages: ['/dashboard', '/tasks', '/plan', '/calendar', '/settings', '/subscribe'],
+  signedInPages: ['/dashboard', '/tasks', '/plan', '/calendar', '/email-integration', '/settings', '/subscribe'],
 };

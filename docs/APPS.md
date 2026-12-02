@@ -28,7 +28,7 @@ Devices: iPad and Android tablet in both orientations first, then iPhone and And
 | KeepsakeVault | `apps/keepsakevault` | keepsakevault.app | KeepsakeVault | shared QA account |
 | ScriptLoop | `apps/scriptloop` | scriptloop.app | ScriptLoop | shared QA account |
 | Rainbow Script | `apps/rainbowscript` | rainbowscript.app | rainbow-script | none yet |
-| OrganizeMe | `apps/organizeme` | organizeme.click | OrganizeMe | shared QA account |
+| OrganizeMeHQ | `apps/organizeme` | organizemehq.com | OrganizeMe | shared QA account |
 | Waysteward | `apps/waysteward` | waysteward.app | RouteCaster | its own QA account |
 | BizPilotAI | `apps/bizpilot` | bizpilotai.app | BizPilotAI.app | its own QA account |
 | LogiColor | `apps/logicolor` | logicolor.app | LogiColor | guest only |
@@ -38,8 +38,10 @@ Devices: iPad and Android tablet in both orientations first, then iPhone and And
 | PrayerTracker | `apps/prayertracker` | prayertracker.app | PrayerTracker.app | shared QA account |
 | DFE | `apps/dfe` | app.watchdfe.com | DFE-MVP | its own QA account |
 
-### Initial coverage for the six new packs
+### Coverage for the eight requested products
 
+- **OrganizeMeHQ:** public/legal/onboarding pages, guest-menu sign-in, signed-out HQ guard and read-only signed-in tasks/plan/calendar/mail/settings. Optional dedicated QA-admin coverage reads `/hq?tab=qa`; it never refreshes money or starts another run.
+- **BizPilotAI:** shared-login form, recovery and tenant-brain gate, public pricing/security/support pages and read-only signed-in brain/knowledge/contacts/connections/billing. No campaigns, generation, sending or live checkout.
 - **LogiColor:** guest game controls, API liveness, decline optional tracking, open instructions. No guesses, hints, leaderboard submissions, account changes or ads.
 - **CraftSuite:** login/signup/recovery and legal/support pages; signed-in products, materials, inventory, sales, expenses and account views when credentials exist. No creation or exports.
 - **ColumnWell:** marketing, pricing, help/legal pages and the real `/signin` form; read-only workspace entry with a synthetic QA account. No bank connection, imports, journal posting, email or payouts.
@@ -66,7 +68,9 @@ Settings → Secrets and variables → Actions in this repo:
 | `QA_ISSUES_TOKEN` | Fine-grained GitHub token, **Issues: read and write** on WatchSafe, KeepsakeVault, ScriptLoop, rainbow-script, OrganizeMe, RouteCaster, BizPilotAI.app, LogiColor, craftsuite, bookkeeping-workspace, KindredPages, PrayerTracker.app, DFE-MVP and crucible-ops. Without it, findings appear only in the run summary. |
 | `QA_SSO_EMAIL` / `QA_SSO_PASSWORD` | One QA account on the shared login (CrucibleLab-ID), e.g. `claton+qatest1@cruciblelab.org` with its email confirmed. Covers KeepsakeVault, ScriptLoop, OrganizeMe, KindredPages and PrayerTracker. **Never use a real account**: run results are public. |
 | `QA_WAYSTEWARD_EMAIL` / `QA_WAYSTEWARD_PASSWORD` | A Waysteward QA account (Waysteward has its own login). |
-| `QA_BIZPILOT_EMAIL` / `QA_BIZPILOT_PASSWORD` | A BizPilotAI QA account. |
+| `QA_BIZPILOT_EMAIL` / `QA_BIZPILOT_PASSWORD` | Optional dedicated BizPilotAI synthetic-tenant account; otherwise shared SSO credentials. |
+| `QA_ORGANIZEME_EMAIL` / `QA_ORGANIZEME_PASSWORD` | Optional dedicated OrganizeMeHQ account; otherwise shared SSO credentials. Never attach real mailboxes. |
+| `QA_ORGANIZEME_HQ` (variable) | Set `1` only for a dedicated QA admin authorized to read synthetic HQ QA tiles. Otherwise the admin check skips. |
 | `QA_CRAFTSUITE_EMAIL` / `QA_CRAFTSUITE_PASSWORD` | Dedicated CraftSuite account; email or username in the email secret. Complete setup first. |
 | `QA_COLUMNWELL_EMAIL` / `QA_COLUMNWELL_PASSWORD` | Dedicated synthetic workspace with no real bank connections or customer books. Password login only; no authenticator challenge. |
 | `QA_DFE_EMAIL` / `QA_DFE_PASSWORD` | Dedicated DFE account. |

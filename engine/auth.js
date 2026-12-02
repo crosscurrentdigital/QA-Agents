@@ -55,7 +55,9 @@ export async function signInOnce(config, env = process.env) {
     const page = await browser.newPage({ baseURL: config.baseURL });
     await page.goto(path, { waitUntil: 'domcontentloaded' });
     // Some apps sign in from a dialog: open it first.
-    if (open) await page.locator(open).first().click({ timeout: 30_000 });
+    for (const selector of open ? (Array.isArray(open) ? open : [open]) : []) {
+      await page.locator(selector).first().click({ timeout: 30_000 });
+    }
     const emailBox = page
       .locator(email || 'input[type="email"], input[name="email"], input[autocomplete="email"], input[autocomplete="username"]')
       .filter({ visible: true })

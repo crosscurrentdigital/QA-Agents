@@ -2,7 +2,7 @@
 
 Always-on AI QA agents for apps on real TVs, phones and browsers. They drive each app the way a person would (with a remote on TV), judge the UI and UX, record proof (video, screenshots, logs), and file deduplicated bug reports. Findings carry screenshots and a scoped repair brief for Carmen; the guarded handoff setup is in [CARMEN-QA.md](docs/CARMEN-QA.md).
 
-**Status:** fourteen app packs are wired for daily GitHub Actions checks against the live apps (2026-12-02): WatchSafe (escape test, tablets, playback), the $199.99 bundle funnel, KeepsakeVault, ScriptLoop, Rainbow Script, OrganizeMe, Waysteward, BizPilotAI, LogiColor, CraftSuite, ColumnWell, KindredPages, PrayerTracker and DFE, with one daily summary. The six new packs begin scheduled runs after merge; signed-in coverage needs dedicated QA accounts. What runs and how to add an app: [APPS.md](docs/APPS.md). WatchSafe setup: [WATCHSAFE-SETUP.md](docs/WATCHSAFE-SETUP.md).
+**Status:** fourteen app packs are wired for daily GitHub Actions checks against the live apps (2026-12-02): WatchSafe (escape test, tablets, playback), the $199.99 bundle funnel, KeepsakeVault, ScriptLoop, Rainbow Script, OrganizeMe, Waysteward, BizPilotAI, LogiColor, CraftSuite, ColumnWell, KindredPages, PrayerTracker and DFE, with one daily summary. The six new packs and expanded OrganizeMeHQ/BizPilotAI journeys begin scheduled runs after merge; signed-in coverage needs dedicated QA accounts. What runs and how to add an app: [APPS.md](docs/APPS.md). WatchSafe setup: [WATCHSAFE-SETUP.md](docs/WATCHSAFE-SETUP.md).
 
 ## How it's laid out
 
