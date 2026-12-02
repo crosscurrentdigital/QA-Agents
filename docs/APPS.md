@@ -56,8 +56,14 @@ Every pack captures masked screenshots for findings and unexpected failures usin
 traces and videos remain off by default in CI. Use dedicated synthetic accounts only.
 Carmen scopes/builds fixes and merges after independent review through the guarded
 [handoff](CARMEN-QA.md). API-only failures explicitly record that no browser screenshot exists.
-App-specific flow assertion failures remain harness findings in the run summary until
-reproduced; explicit page/control/health findings use the shared issue reporter.
+Unexpected assertion failures enter the shared issue reporter after retries are exhausted.
+Carmen reproduces and scopes them first, including routing harness/provider defects to QA infrastructure.
+
+Run `npm run qa:readiness -- --strict` to check configuration presence for every pack (or
+set `QA_APP` for one). Each CI app summary includes the same report, so missing sign-in
+coverage and missing delivery tokens are visible even when public checks pass. This report
+never prints credential values and does not substitute for a successful login or a full
+artifact → issue → native worker → reviewed fix → merge → live recovery canary.
 
 ## One-time setup (about 20 minutes)
 

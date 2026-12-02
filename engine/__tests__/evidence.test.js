@@ -70,6 +70,7 @@ test('real Playwright fixture captures soft findings and unexpected failures in 
     const findings=JSON.parse(fs.readFileSync(path.join(dir,'findings.json')));
     assert.equal(findings.length,2);
     assert.ok(findings.every(f=>f.evidence.some(e=>e.status==='captured')));
+    assert.equal(findings.find(f=>f.title.startsWith('Check failed:')).severity, 'p1');
     const run=JSON.parse(fs.readFileSync(path.join(dir,'run.json')));
     assert.deepEqual(run.counts,{passed:1,failed:1});
   } finally { fs.rmSync(dir,{recursive:true,force:true}); }

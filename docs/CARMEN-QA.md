@@ -11,6 +11,9 @@ findings. Product, money, legal, secret, production-DDL and store-release gates 
 2. The reporter merges devices by fingerprint and files one issue in the owning repo with
    `qa-agent`, severity, `forge`, `fix`, an evidence artifact path/run link and a fix brief.
    Existing issues retain their number; repeat sightings add fresh evidence once per day.
+   Unexpected assertions also enter intake after retries are exhausted; reproduction decides
+   whether the defect belongs to the app or harness. A failed issue delivery writes
+   `reporting.json`, adds a summary warning and fails the job rather than losing a soft finding.
 3. After the Actions artifact upload, `engine/carmen.js` sends only repo, issue number,
    fingerprint and run URL to the dedicated Crucible-MCP `/forge/qa-finding` route.
 4. MCP fetches the issue/run itself, verifies the allowlist/registry and trusted run, then
@@ -48,3 +51,25 @@ findings. Product, money, legal, secret, production-DDL and store-release gates 
 PR runs and manual dry runs never hand work to Carmen. Failures are visible in the job,
 step summary and `carmen.json` receipt, and the next sighting retries. A label alone does not
 prove a worker exists, and enabling a flag alone does not provision credentials or a worker.
+
+## Readiness evidence (2026-12-02)
+
+- Run `npm run qa:readiness -- --strict` with the intended run environment. CI publishes
+  per-pack presence reports without credential values. `configured-unverified` still needs
+  a successful live login or canary; missing accounts mean signed-in coverage is blocked.
+- The all-device dry run at `dd5448b` found an iPhone consent interaction failure in LogiColor
+  ([#67](https://github.com/crosscurrentdigital/LogiColor/issues/67)); its masked screenshot
+  and retry reproduction are linked on the issue. Android-tablet controls pass.
+- A live unauthenticated POST to `/forge/qa-finding` returned **404**, so the companion MCP
+  route has not been deployed at that URL. Merge/deploy #914 before activating intake.
+- Opening LogiColor #67 returned `transport-unset`; the independent review work for
+  OrganizeMe #986 was accepted into the native queue but has no worker claim. Neither is
+  proof of execution. Configure transport and verify a worker heartbeat/claim.
+- The guarded merge attempt for OrganizeMe #986 returned `merged:false` because it could
+  not read linked issue #985 (**403**) to check `needs-claton`. MCP's
+  `APP_MERGE_PERMISSIONS` requests contents/pull_requests/actions but omits issues. Fix the
+  narrowly scoped App issue-read capability, verify installation permission, and retain the
+  linked-issue hold check. Do not remove the closing reference or bypass this guard.
+
+These blockers mean the agents are not yet certified for unattended repair. Keep
+`qa.handoff` off until the real end-to-end acceptance canary passes.

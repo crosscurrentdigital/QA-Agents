@@ -32,7 +32,8 @@ export default class QaReporter {
       .map(a => JSON.parse(a.description));
     this.findings.push(...recorded);
     const failed = result.status === 'failed' || result.status === 'timedOut';
-    if (failed && !recorded.some((f) => f.severity === 'p0' || f.severity === 'p1')) {
+    if (failed && result.status !== test.expectedStatus && result.retry >= (test.retries || 0)
+      && !recorded.some((f) => f.severity === 'p0' || f.severity === 'p1')) {
       const title = `Check failed: ${test.title}`;
       // titlePath = ['', project, file, ...describes, title]; leave the device out so one bug = one issue.
       const check = `test:${test.titlePath().slice(2).join('/')}`;
@@ -40,10 +41,9 @@ export default class QaReporter {
         app: this.app,
         check,
         subject: '',
-        // A bare test failure is often the harness (selector, timing, account setup), not an app bug.
-        // It goes in the run summary; only explicit findings (recordFinding) become issues,
-        // unless QA_FILE_TEST_FAILURES=1.
-        severity: process.env.QA_FILE_TEST_FAILURES === '1' ? 'p1' : 'check',
+        // Reproduce before changing product code: this may be a harness or provider failure.
+        // Exhaust retries first, then scope it through the same repair intake as other findings.
+        severity: 'p1',
         title,
         details: '```\n' + (result.error?.message || 'No error message').slice(0, 1500) + '\n```',
         device: project,
@@ -68,16 +68,25 @@ export default class QaReporter {
     const repo = process.env.QA_REPORT_REPO || this.reportRepo;
     const token = process.env.GITHUB_TOKEN;
     const toFile = merged.filter((f) => ISSUE_SEVERITIES.has(f.severity));
-    if (process.env.QA_DRY_RUN === '1') return; // summary + findings.json only, no issues
-    if (!repo || !token || toFile.length === 0) return;
+    if (process.env.QA_DRY_RUN === '1' || process.env.GITHUB_EVENT_NAME === 'pull_request') return;
+    if (toFile.length === 0) return;
+    if (!repo || !token) return this.reportingBlocked('Issue repository or GITHUB_TOKEN is not configured');
     const runUrl = process.env.GITHUB_RUN_URL || null;
     try {
       const results = await new GitHubIssues({ token, repo }).report(toFile, { runUrl });
       fs.writeFileSync(path.join(this.outDir, 'issues.json'), JSON.stringify(results, null, 2));
       for (const r of results) console.log(`[qa] ${r.action} ${r.url}`);
     } catch (err) {
-      console.error('[qa] Issue reporting failed:', err.message);
+      // Do not let a green soft-finding run hide a failed delivery. Keep a retryable receipt.
+      return this.reportingBlocked('GitHub issue reporting failed; retry this QA run');
     }
+  }
+
+  reportingBlocked(reason) {
+    fs.writeFileSync(path.join(this.outDir, 'reporting.json'), JSON.stringify({ status: 'blocked', reason }, null, 2));
+    fs.appendFileSync(path.join(this.outDir, 'summary.md'), `\n\n**Issue reporting blocked:** ${reason}\n`);
+    console.error(`[qa] ${reason}`);
+    return { status: 'failed' };
   }
 }
 

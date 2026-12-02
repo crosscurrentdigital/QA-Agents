@@ -115,12 +115,19 @@ jobs:
         run: npm ci
       - if: steps.pick.outputs.run == 'true'
         run: npx playwright install --with-deps chromium webkit
+      - name: Report configuration readiness
+        if: steps.pick.outputs.run == 'true'
+        env:
+          QA_CARMEN_INGEST_TOKEN: ${{ secrets.QA_CARMEN_INGEST_TOKEN }}
+        run: npm run qa:readiness
       - name: Run ${{ matrix.app }} checks
         if: steps.pick.outputs.run == 'true'
         run: npx playwright test
       - name: Run summary
         if: always() && steps.pick.outputs.run == 'true'
-        run: cat qa-results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          cat qa-results/readiness.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat qa-results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always() && steps.pick.outputs.run == 'true'
         with:
