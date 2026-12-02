@@ -28,8 +28,12 @@ findings. Product, money, legal, secret, production-DDL and store-release gates 
 - Generate a dedicated random `QA_CARMEN_INGEST_TOKEN`; store the same value in this repo's
   Actions secrets and Crucible-MCP runtime secrets. Do not use the broad MCP control token.
 - Set MCP `QA_CARMEN_REPOS` to the exact approved owning repos. Ensure pipeline registry,
-  `FORGE_NATIVE_REPOS`, repo grants, native worker checkout mappings and Carmen's `forge_apps`
+  `FORGE_EXECUTION_TRANSPORT=native`, `FORGE_NATIVE_REPOS`, repo grants, native worker checkout mappings and Carmen's `forge_apps`
   inventory cover them. The rollout includes OrganizeMeHQ and BizPilotAI as well as the six new packs. KindredPages was registered during this rollout.
+- Observed blockers: native bootstrap for Crucible-MCP was refused (repo not enabled), and
+  the real OrganizeMe CI repair issue #985 returned `transport-unset`. Configure and validate
+  the subscription-authenticated native worker before enabling intake. GitHub App access and
+  PR CI configuration were verified for all eight owning repos.
 - Existing `carmen.active` / `carmen.app_merge` are enabled. Keep `qa.handoff` off during
   deployment/refusal checks. Then allow only a synthetic canary repo, enable `qa.handoff`,
   prove the full loop and duplicate control, and widen to the eight approved product repos.
