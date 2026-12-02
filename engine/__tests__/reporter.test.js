@@ -27,6 +27,7 @@ test('a soft finding cannot pass silently when issue delivery is unavailable', a
   try {
     delete process.env.QA_DRY_RUN;
     delete process.env.GITHUB_TOKEN;
+    delete process.env.GITHUB_EVENT_NAME;
     const reporter = new QaReporter({ app: 'fixture', outDir: dir, reportRepo: 'o/r' });
     reporter.findings = [{ severity: 'p2', title: 'Layout broken', fingerprint: 'a', device: 'iphone' }];
     assert.deepEqual(await reporter.onEnd({ status: 'passed' }), { status: 'failed' });
