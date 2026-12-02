@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../test.js';
 import { recordFinding } from '../findings.js';
 import { onlyOnFirstDevice } from '../helpers.js';
 
@@ -35,7 +35,7 @@ export function defineSharedLoginChecks(config) {
         const body = (await res.text().catch(() => '')).slice(0, 400);
         const verdict = classifyOriginProbe(res.status(), body);
         if (verdict === 'origin-refused') {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'sso.origin',
             subject: origin,
@@ -45,7 +45,7 @@ export function defineSharedLoginChecks(config) {
             suggestedFix: `Add ${origin} to CrucibleLab-ID's trusted domains (Neon Auth).`,
           });
         } else if (verdict === 'auth-down') {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'sso.down',
             severity: 'p0',
@@ -53,7 +53,7 @@ export function defineSharedLoginChecks(config) {
             details: `${res.status()} ${body}`,
           });
         } else if (verdict !== 'origin-accepted') {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'sso.unexpected',
             subject: origin,

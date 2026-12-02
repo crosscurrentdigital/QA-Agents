@@ -1,8 +1,21 @@
 import fs from 'node:fs';
 import { chromium } from '@playwright/test';
-import { qaCredentials, storageStatePath, loginErrorPath } from './app-config.js';
+import path from 'node:path';
+import { qaCredentials, storageStatePath, loginErrorPath, loginEvidencePath } from './app-config.js';
+import { captureEvidence } from './evidence.js';
 
 const EMPTY = { cookies: [], origins: [] };
+
+/** Same-URL and hash-router apps show login in place; their form is the session signal. */
+export async function isSignedOut(page, login) {
+  if (login.signedOutSelector) {
+    return page.locator(login.signedOutSelector).first().isVisible();
+  }
+  const path = login.path || '/login';
+  const url = new URL(page.url());
+  const target = new URL(path, url.origin);
+  return path !== '/' && url.pathname === target.pathname && (!target.hash || url.hash === target.hash);
+}
 
 /** True when this run signed a QA account in (signed-in checks skip otherwise). */
 export function signedIn(app) {
@@ -23,6 +36,11 @@ export function loginError(app) {
   }
 }
 
+export function loginEvidence(app) {
+  try { return JSON.parse(fs.readFileSync(loginEvidencePath(app), 'utf8')); }
+  catch { return []; }
+}
+
 /**
  * Signs the app's QA account in once per run through the real login form and saves the session
  * for every device. Works for the usual email + password form; an app with an unusual form sets
@@ -32,6 +50,7 @@ export async function signInOnce(config, env = process.env) {
   fs.mkdirSync('.auth', { recursive: true });
   const file = storageStatePath(config.app);
   fs.writeFileSync(loginErrorPath(config.app), '');
+  fs.writeFileSync(loginEvidencePath(config.app), '[]');
   const creds = config.login ? qaCredentials(config, env) : null;
   if (!creds) {
     fs.writeFileSync(file, JSON.stringify(EMPTY));
@@ -40,11 +59,14 @@ export async function signInOnce(config, env = process.env) {
   }
   const { path = '/login', open, email, password, submit } = config.login;
   const browser = await chromium.launch();
+  let page;
   try {
-    const page = await browser.newPage({ baseURL: config.baseURL });
+    page = await browser.newPage({ baseURL: config.baseURL });
     await page.goto(path, { waitUntil: 'domcontentloaded' });
     // Some apps sign in from a dialog: open it first.
-    if (open) await page.locator(open).first().click({ timeout: 30_000 });
+    for (const selector of open ? (Array.isArray(open) ? open : [open]) : []) {
+      await page.locator(selector).first().click({ timeout: 30_000 });
+    }
     const emailBox = page
       .locator(email || 'input[type="email"], input[name="email"], input[autocomplete="email"], input[autocomplete="username"]')
       .filter({ visible: true })
@@ -74,10 +96,18 @@ export async function signInOnce(config, env = process.env) {
     await page.context().storageState({ path: file });
     return true;
   } catch (err) {
+    const errorMessage = String(err.message).replaceAll(creds.password, '[redacted]').replaceAll(creds.email, '[redacted-email]');
+    // Setup's browser closes before tests begin; preserve its actual failed login screen.
+    const dir = path.resolve('qa-results/artifacts/login', config.app);
+    fs.mkdirSync(dir, { recursive: true });
+    const evidence = await captureEvidence(page, {
+      outputPath: name => path.join(dir, name), attach: async () => {},
+    }, 'qa-login');
+    fs.writeFileSync(loginEvidencePath(config.app), JSON.stringify([evidence]));
     // A broken login is itself a finding; the signed-in pack reports it. Public checks still run.
-    console.error(`[qa] ${config.app}: QA sign-in failed: ${err.message}`);
+    console.error(`[qa] ${config.app}: QA sign-in failed: ${errorMessage}`);
     fs.writeFileSync(file, JSON.stringify(EMPTY));
-    fs.writeFileSync(loginErrorPath(config.app), err.message);
+    fs.writeFileSync(loginErrorPath(config.app), errorMessage);
     return false;
   } finally {
     await browser.close();
