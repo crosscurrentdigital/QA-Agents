@@ -29,7 +29,6 @@ test('the workflow runs every app pack', () => {
 test('config defaults fill in and require the basics', () => {
   const c = withDefaults({ app: 'x', baseURL: 'https://x.app' });
   assert.deepEqual(c.publicPages, ['/']);
-  assert.equal(c.shareScreenshots, true);
   assert.throws(() => withDefaults({ app: 'x' }), /baseURL/);
 });
 

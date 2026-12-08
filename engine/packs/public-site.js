@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../test.js';
 import { recordFinding } from '../findings.js';
 import { collectPageErrors, onlyOnFirstDevice, settle } from '../helpers.js';
 import { hasHorizontalOverflow } from '../layout.js';
@@ -22,7 +22,7 @@ export function definePublicSiteChecks(config) {
         const res = await page.goto(path, { waitUntil: 'domcontentloaded' });
         const status = res?.status() ?? 0;
         if (status >= 500 || status === 404) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'site.page-status',
             subject: path,
@@ -32,10 +32,27 @@ export function definePublicSiteChecks(config) {
         }
         expect(status, `${path} status`).toBeLessThan(400);
         await expect(page.locator('body')).not.toBeEmpty();
+        // A SPA fallback or endless loading screen can return 200. Verify the actual
+        // entry controls where the pack supplies them, allowing client auth to settle.
+        for (const selector of config.pageAssertions?.[path] || []) {
+          const ready = await page.locator(selector).first().waitFor({ state: 'visible', timeout: 30_000 })
+            .then(() => true, () => false);
+          if (!ready) {
+            await recordFinding(test.info(), {
+              app: config.app,
+              check: 'site.entry-control',
+              subject: `${path} ${selector}`,
+              severity: 'p1',
+              title: `${path} never shows an expected entry control`,
+              details: `Expected visible control: ${selector}`,
+            });
+          }
+          expect(ready, `${path}: ${selector}`).toBe(true);
+        }
         await settle(page);
         const text = (await page.locator('body').innerText().catch(() => '')).trim();
         if (text.length < 20) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'site.blank-page',
             subject: path,
@@ -45,7 +62,7 @@ export function definePublicSiteChecks(config) {
           });
         }
         if (errors.length) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'site.page-error',
             subject: path,
@@ -55,7 +72,7 @@ export function definePublicSiteChecks(config) {
           });
         }
         if (isTablet(test.info().project.name) && (await hasHorizontalOverflow(page))) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'layout.horizontal-overflow',
             subject: path,
@@ -79,7 +96,7 @@ export function definePublicSiteChecks(config) {
           .catch(() => {});
         const missing = prices.filter((p) => !showsAmount(text, parseMoney(p)[0]));
         for (const price of missing) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'site.pricing-copy',
             subject: `${path} ${price}`,
@@ -97,7 +114,7 @@ export function definePublicSiteChecks(config) {
         onlyOnFirstDevice();
         const res = await request.get(new URL(path, config.apiURL || config.baseURL).toString());
         if (res.status() !== status) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'api.health',
             subject: path,
@@ -123,7 +140,7 @@ export function definePublicSiteChecks(config) {
         if (res.status() >= 400) broken.push(`${href} → ${res.status()}`);
       }
       if (broken.length) {
-        recordFinding(test.info(), {
+        await recordFinding(test.info(), {
           app: config.app,
           check: 'site.broken-links',
           severity: 'p2',
