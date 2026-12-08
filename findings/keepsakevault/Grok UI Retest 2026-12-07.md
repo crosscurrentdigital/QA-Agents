@@ -8,6 +8,8 @@ New issues: **High 1, Medium 4, Low 7** (9 from the API pass, 3 found in the bro
 
 **Follow-up after PRs #103 and #104 (Dec 7–8, 2026):** 47 findings: **Fixed 35, Partly fixed 1, Not fixed 8, Couldn't test 3**. New issues N1–N14: 5 fixed, 9 still open (High 1, Medium 1, Low 7). See "Follow-up retest, Dec 7–8, 2026 (after PRs #103 and #104)".
 
+**Latest — follow-up after PR #105 (Dec 8, 2026, 2:24 AM MST):** 47 findings: **Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**. New issues N1–N17: 6 fixed, 11 still open (High 1, Medium 1, Low 9). See "Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)".
+
 The API and served-bundle pass (about 9:50 PM MST) counted Fixed 12, Partly fixed 0, Not fixed 7, Couldn't test 28. A **Browser pass (Dec 7, ~10 PM MST)** then covered those 28 items; the table below has the combined result. See "Browser pass (Dec 7, ~10 PM MST)".
 
 ## Read this first: how this retest was run
@@ -340,21 +342,21 @@ The earlier sections of this file are unchanged and describe the state after PR 
 
 ### Items retested in the browser
 
-| ID | Item | After PR #102 | After PR #103 (Dec 7, 11:14 PM MST) | After PR #104 (Dec 8, ~12:35 AM MST) | Current |
-|---|---|---|---|---|---|
-| H3 | 250-char child name leaves a half-created vault | Partly fixed | PASS | — | **Fixed** |
-| M4 | Photo editor is minimal and its preview doesn't rotate | Partly fixed | PARTLY: crop aspect presets (Free, 1:1, 4:3, 16:9), but no draggable box | Not found: no crop, rotate or edit control on a Photo memory or on Quick capture (/app/capture) | **Partly fixed** (location of the crop box needs confirming) |
-| M5 | Insights pages show 0 memories while the feed shows 11 | Not fixed | PARTLY: the TK chip saved as Sec, and the Recap showed Dec 6 for a Dec 7 memory | PASS | **Fixed** (new Low N14) |
-| M6 | Photo rejections share one vague toast | Partly fixed | FAIL: still "couldn't be read as an image", no size limit | PASS | **Fixed** |
-| M11 | Sign-up and child forms validate weakly | Partly fixed | PARTLY: the photo error sat at the bottom of the form | PASS | **Fixed** (new Low N13) |
-| M14 | Settings has no display name, email or password controls | Not fixed | PARTLY: name save gave 400 "No fields to update" | FAIL: error toast although the server returned 200 | **Not fixed** |
-| L4 | Letter dialog focus/Esc | Partly fixed | PASS | — | **Fixed** |
-| L5 | Unlabelled controls | Partly fixed | PASS | — | **Fixed** |
-| N1 | Letter reveal dates use UTC "today", so "tomorrow" is rejected on a US evening | New, Medium | PASS: a letter dated tomorrow saves | — | **Fixed** |
-| N3 | Daily "KeepsakeVault QA" workflow fails on an accessibility violation on /faq | New, Medium | PASS | — | **Fixed** (in the page; the workflow itself wasn't re-run) |
-| N10 | The detail page of a photo+video memory shows only the photo, with no video player | New, Medium | PASS | — | **Fixed** |
-| N11 | Duplicate milestone rows | New, Low | PASS | — | **Fixed** |
-| N12 | On /login, Enter after filling the password didn't submit the first time | New, Low | PASS | — | **Fixed** |
+| ID | Item | After PR #102 | After PR #103 (Dec 7, 11:14 PM MST) | After PR #104 (Dec 8, ~12:35 AM MST) | After PR #105 (Dec 8, 2:24 AM MST) | Current |
+|---|---|---|---|---|---|---|
+| H3 | 250-char child name leaves a half-created vault | Partly fixed | PASS | — | — | **Fixed** |
+| M4 | Photo editor is minimal and its preview doesn't rotate | Partly fixed | PARTLY: crop aspect presets (Free, 1:1, 4:3, 16:9), but no draggable box | Not found: no crop, rotate or edit control on a Photo memory or on Quick capture (/app/capture) | PASS: "Crop & rotate photos" link and Crop buttons; box drags and resizes; presets work | **Fixed** |
+| M5 | Insights pages show 0 memories while the feed shows 11 | Not fixed | PARTLY: the TK chip saved as Sec, and the Recap showed Dec 6 for a Dec 7 memory | PASS | — | **Fixed** (new Low N14 still open) |
+| M6 | Photo rejections share one vague toast | Partly fixed | FAIL: still "couldn't be read as an image", no size limit | PASS | — | **Fixed** |
+| M11 | Sign-up and child forms validate weakly | Partly fixed | PARTLY: the photo error sat at the bottom of the form | PASS | — | **Fixed** (new Low N13, fixed after PR #105) |
+| M14 | Settings has no display name, email or password controls | Not fixed | PARTLY: name save gave 400 "No fields to update" | FAIL: error toast although the server returned 200 | PASS: "Name updated", 200, persists after hard reload | **Fixed** |
+| L4 | Letter dialog focus/Esc | Partly fixed | PASS | — | — | **Fixed** |
+| L5 | Unlabelled controls | Partly fixed | PASS | — | — | **Fixed** |
+| N1 | Letter reveal dates use UTC "today", so "tomorrow" is rejected on a US evening | New, Medium | PASS: a letter dated tomorrow saves | — | — | **Fixed** |
+| N3 | Daily "KeepsakeVault QA" workflow fails on an accessibility violation on /faq | New, Medium | PASS | — | — | **Fixed** (in the page; the workflow itself wasn't re-run) |
+| N10 | The detail page of a photo+video memory shows only the photo, with no video player | New, Medium | PASS | — | — | **Fixed** |
+| N11 | Duplicate milestone rows | New, Low | PASS | — | — | **Fixed** |
+| N12 | On /login, Enter after filling the password didn't submit the first time | New, Low | PASS | — | — | **Fixed** |
 
 "—" means the item wasn't retested in that pass.
 
@@ -470,6 +472,107 @@ Screenshots are referenced by file name and are **not** copied into the repo. Th
 - Letter "QA N1 retest" (reveals Dec 8, 2026)
 
 Earlier test data is listed under "Test data left behind" above. No database changes were made in these passes.
+
+## Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)
+
+A browser check on kv1 (Lifetime Keeper) retested the three items that were still open after PR #104: M14, M4 and N13. KeepsakeVault PR #105 was merged at 2:20 AM MST (merge `1ef1aee`). It changed only the website, so no Fly deploy or database change was needed. keepsakevault.app serves `assets/index-S7aGFNze.js`.
+
+**Updated counts, 47 findings from 2026-12-04: Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**
+
+New issues N1–N17: **17 raised, 6 fixed, 11 still open** (still open: High 1, Medium 1, Low 9). N15–N17 were found in this pass.
+
+### Results
+
+| ID | Item | After PR #104 | After PR #105 (Dec 8, 2:24 AM MST) |
+|---|---|---|---|
+| M14 | Settings has no display name, email or password controls | Not fixed: "Could not update name — Failed to update user" | **Fixed** |
+| M4 | Photo editor is minimal and its preview doesn't rotate | Partly fixed: the draggable crop box wasn't found in the browser | **Fixed** (new Lows N15, N16) |
+| N13 | The "Add at least one photo" error stays after a photo is added | New, Low | **Fixed** |
+
+- **M14 (Fixed).** Entering "QA Kv One R4" and clicking **Save name** showed the toast "Name updated", and `POST /auth/update-user` returned 200 (`d9fa2949….png`). The name was still there after a hard reload (`78fb3242….png`). It was later set to "QA Kv One". The email-change and password-change flows weren't exercised.
+- **M4 (Fixed).** A saved photo memory ("QA M4 R4") shows a **"Crop & rotate photos"** button under the photo, which opens `/app/photo-editor/:id` (`1da5eab3….png`). Edit memory has a Crop button on each photo thumbnail (`2473cf19….png`). In the Photo editor, the crop box drags (left 36 → 0, top 72 → 45) and its corner resizes it (288×216 → 238×176). The 1:1, 4:3 and 16:9 presets work (`1b32a25d….png`, `f9becfdf….png`, `9f21a3f1….png`, `0dd65295….png`). The crop was cancelled, not saved. Two new Lows: N15 (blank photo while loading) and N16 (Free preset keeps the previous shape).
+- **N13 (Fixed).** The inline "Add at least one photo or write a caption." error clears when a photo is added (`23ca1b48….png`, "1 photo selected", no error) or when a caption is typed (`d90ba237….png`, "QA N13 caption", no error).
+
+### Still open and new issues after PR #105 (ranked)
+
+### HIGH
+
+- **N2.** The App Store demo account can't sign in, so "Demo accounts — daily verification" fails daily. Not retested; `tester.android` still needs the manual verify step.
+- **H4.** "Crucible Lab Accounts" email branding. Not fixed; manual (Neon Console / Emailit).
+
+### MEDIUM
+
+- **N4.** Stripe price-ID startup error is stale config. Not retested; the env update is manual.
+
+No Medium findings from 2026-12-04 are still open: M4 and M14 are now Fixed.
+
+### LOW
+
+#### N15. The photo shows blank for a few seconds while it loads, with no loading indicator (new, after PR #105)
+
+- **Where:** Photo editor (`/app/photo-editor/:id`) and the memory detail page, kv1, photo memory "QA M4 R4" (`/app/memory/b4b9a524-fe0d-425f-902c-9801105be228`), Dec 8, ~2:23 AM MST.
+- **Steps:**
+  1. Sign in as kv1 and open the memory "QA M4 R4".
+  2. Click **Crop & rotate photos**.
+- **Expected:** A spinner or placeholder shows while the photo loads.
+- **Actual:** The photo area is blank for a few seconds, with no loading indicator, in both the editor and on the memory page (`e171e0f9….png`, `f5d837f8….png`). The photo then appears (`1da5eab3….png`, `1b32a25d….png`).
+- **Screenshot:** `e171e0f9….png`, `f5d837f8….png`
+
+#### N16. The Free preset keeps the previous preset's box shape (new, after PR #105)
+
+- **Where:** Photo editor → Crop & rotate → Free, kv1.
+- **Steps:**
+  1. Open the Photo editor for a saved photo.
+  2. Pick a fixed preset such as 16:9, then click **Free**.
+- **Expected:** Free removes the aspect lock, so the box can be resized to any shape, or it resets to the full image.
+- **Actual:** The box keeps the previous shape (176×99) instead of resetting (`0dd65295….png`).
+- **Screenshot:** `0dd65295….png`
+
+#### N17. The display name can't be cleared back to empty (new, after PR #105)
+
+- **Where:** `/app/settings` → Account → Display name, kv1.
+- **Steps:** Clear the Display name field.
+- **Expected:** The name can be cleared, if an empty display name is allowed.
+- **Actual:** **Save name** is disabled while the field is empty, so a saved name can't be removed. This is minor and may be intended.
+- **Screenshot:** —
+
+- **N14.** The feed shows no badge or assign prompt for memories not linked to a child. Not retested.
+- **N5.** Server accepts non-image bytes declared as `image/jpeg`. Not retested in the browser.
+- **N6.** Stripe products still say "Premium". Not retested; the Stripe Dashboard change is manual.
+- **N7.** A time-limited Keeper isn't told when it ends. Not retested.
+- **N8.** Free Settings never shows the 25-photo cap. Not retested.
+- **N9.** Demo-account workflow's failure hint points at passwords. Not retested.
+
+Still open from 2026-12-04 and not retested since PR #102: L2, L7, L12, L19, L20, L23 (all Low). Still Couldn't test: M15, L14, L24.
+
+### Screenshots from this pass
+
+Screenshots are referenced by file name and are **not** copied into the repo. They are in `/cursor/stores/user/grok-bot/agents/2dee43e9-d553-49da-9850-887e75c5749d/assets/` on the shared box.
+
+| Box time | Screenshot | What it shows |
+|---|---|---|
+| Dec 8 02:22 | `6b9cb0f20777a167de71b37e316361c01927c33882da9269c9d57a7b8db8f632.png` | Settings Account while loading; Display name "QA Kv One R3" |
+| Dec 8 02:22 | `d9fa2949867ab79abaf795af89a55c39427bf54ab6c2005dbe749e040881a878.png` | M14: toast "Name updated" |
+| Dec 8 02:22 | `78fb324292f77f6f27c8d28092b093f17ea31f6f0d9989e3a0695cfda3a54814.png` | M14: after a hard reload, Display name "QA Kv One R4" |
+| Dec 8 02:23 | `23ca1b48f9f8c48e35ab9d8e9f9174792e3261c56d08fc813056b17fd7392f8d.png` | N13: "1 photo selected", no error |
+| Dec 8 02:23 | `d90ba2375f087f16d8ae4cf8ff8df9e9c3f780c2a36b38b4a6fcbacac71ac395.png` | N13: caption "QA N13 caption", no error |
+| Dec 8 02:23 | `6b82de44552cc05c1747c3e8e4950e04f29000cdc1d9c8a931f14bf41a8bec79.png` | Feed, "20 memories"; "QA M4 R4" with a TK badge; "Memory saved!" toast |
+| Dec 8 02:23 | `f5d837f8cff0c8b6e98b331984a9f9b3f917421dca2127c7e93eafe7f27c21ef.png` | N15: "QA M4 R4" detail page, photo blank while loading; "Crop & rotate photos" button |
+| Dec 8 02:23 | `2473cf19eef7933c9c78b2c9f15a5640cdd700e72774fca75cf4fd0c1e6c7a59.png` | M4: Edit memory, photo thumbnail with small buttons at its bottom edge |
+| Dec 8 02:23 | `1da5eab3affde04da9b0a11a049d456a14f3c5cf40174d401ce4a074bcae3531.png` | "QA M4 R4" detail page after the photo loaded, with "Crop & rotate photos" |
+| Dec 8 02:23 | `e171e0f9ffe1224edfbfe7dd62e3282949726eab162bc0deadd956ade15114d0.png` | N15: Photo editor blank while the photo loads |
+| Dec 8 02:23 | `1b32a25dfff6bfc589fe5a928fed79e213e296e538d9145a36fd744c761cc4d6.png` | M4: Photo editor with the crop box and corner handle |
+| Dec 8 02:24 | `f9becfdfd1b1cc376f0a797c0e75475c11074bd0ada418469d5be6a157e3bc26.png` | M4: crop box moved to the top-left |
+| Dec 8 02:24 | `9f21a3f1d3e929d5837d922a3c0b8d90b8e9cae569113c1250cac9e667cc5815.png` | M4: crop box resized smaller |
+| Dec 8 02:24 | `0dd65295fdf4a6945d0e84c1e5e434e604028e6c61fdf5cd4c97bf1947df8be8.png` | N16: Free selected, box keeps the previous wide shape |
+
+### Test data left on kv1 by this pass
+
+- Photo memory "QA M4 R4", linked to TK (`/app/memory/b4b9a524-fe0d-425f-902c-9801105be228`). The crop was cancelled, not saved.
+- kv1's display name is now "QA Kv One". It was empty before testing.
+- Earlier follow-up data: memories "QA M5 R3" (TK) and "QA M5 link test" (Sec), and the letter "QA N1 retest".
+
+No database changes were made in this pass.
 
 ## Test data left behind
 
