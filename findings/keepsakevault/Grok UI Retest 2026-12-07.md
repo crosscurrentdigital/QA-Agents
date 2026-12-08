@@ -6,6 +6,8 @@ Retest of `Grok UI Testing 2026-12-04.md` (47 findings: C1, H1–H4, M1–M19, L
 
 New issues: **High 1, Medium 4, Low 7** (9 from the API pass, 3 found in the browser pass)
 
+**Follow-up after PRs #103 and #104 (Dec 7–8, 2026):** 47 findings: **Fixed 35, Partly fixed 1, Not fixed 8, Couldn't test 3**. New issues N1–N14: 5 fixed, 9 still open (High 1, Medium 1, Low 7). See "Follow-up retest, Dec 7–8, 2026 (after PRs #103 and #104)".
+
 The API and served-bundle pass (about 9:50 PM MST) counted Fixed 12, Partly fixed 0, Not fixed 7, Couldn't test 28. A **Browser pass (Dec 7, ~10 PM MST)** then covered those 28 items; the table below has the combined result. See "Browser pass (Dec 7, ~10 PM MST)".
 
 ## Read this first: how this retest was run
@@ -325,6 +327,149 @@ The browser pass cleared 25 of the 28 Couldn't-test items. Still Couldn't test: 
 - H4: the verification email's branding wasn't rechecked in the browser pass.
 - The Stripe Checkout page itself (amount and trial shown): it's a JavaScript page, and only the session URL was checked.
 - Daily Playwright suite: not run locally; its CI failures are N2 and N3.
+
+## Follow-up retest, Dec 7–8, 2026 (after PRs #103 and #104)
+
+Two browser passes retested the items that were still open or new after PR #102: one after KeepsakeVault PR #103 (merge `230cb2d`, merged Dec 7, 11:03 PM MST) and one after PR #104 (merge `c2685bd`, merged Dec 8, 12:27 AM MST). The pass after PR #104 used kv1 (Lifetime Keeper); the screenshots from the pass after PR #103 are mostly kv1, plus the Children page of a Free account. The second pass ran at about 12:33–12:35 AM MST on Dec 8.
+
+**Updated counts, 47 findings from 2026-12-04: Fixed 35, Partly fixed 1, Not fixed 8, Couldn't test 3**
+
+New issues N1–N14: **14 raised, 5 fixed, 9 still open** (still open: High 1, Medium 1, Low 7). N13 and N14 were found in the pass after PR #104.
+
+The earlier sections of this file are unchanged and describe the state after PR #102. Where they disagree with this section, this section is newer.
+
+### Items retested in the browser
+
+| ID | Item | After PR #102 | After PR #103 (Dec 7, 11:14 PM MST) | After PR #104 (Dec 8, ~12:35 AM MST) | Current |
+|---|---|---|---|---|---|
+| H3 | 250-char child name leaves a half-created vault | Partly fixed | PASS | — | **Fixed** |
+| M4 | Photo editor is minimal and its preview doesn't rotate | Partly fixed | PARTLY: crop aspect presets (Free, 1:1, 4:3, 16:9), but no draggable box | Not found: no crop, rotate or edit control on a Photo memory or on Quick capture (/app/capture) | **Partly fixed** (location of the crop box needs confirming) |
+| M5 | Insights pages show 0 memories while the feed shows 11 | Not fixed | PARTLY: the TK chip saved as Sec, and the Recap showed Dec 6 for a Dec 7 memory | PASS | **Fixed** (new Low N14) |
+| M6 | Photo rejections share one vague toast | Partly fixed | FAIL: still "couldn't be read as an image", no size limit | PASS | **Fixed** |
+| M11 | Sign-up and child forms validate weakly | Partly fixed | PARTLY: the photo error sat at the bottom of the form | PASS | **Fixed** (new Low N13) |
+| M14 | Settings has no display name, email or password controls | Not fixed | PARTLY: name save gave 400 "No fields to update" | FAIL: error toast although the server returned 200 | **Not fixed** |
+| L4 | Letter dialog focus/Esc | Partly fixed | PASS | — | **Fixed** |
+| L5 | Unlabelled controls | Partly fixed | PASS | — | **Fixed** |
+| N1 | Letter reveal dates use UTC "today", so "tomorrow" is rejected on a US evening | New, Medium | PASS: a letter dated tomorrow saves | — | **Fixed** |
+| N3 | Daily "KeepsakeVault QA" workflow fails on an accessibility violation on /faq | New, Medium | PASS | — | **Fixed** (in the page; the workflow itself wasn't re-run) |
+| N10 | The detail page of a photo+video memory shows only the photo, with no video player | New, Medium | PASS | — | **Fixed** |
+| N11 | Duplicate milestone rows | New, Low | PASS | — | **Fixed** |
+| N12 | On /login, Enter after filling the password didn't submit the first time | New, Low | PASS | — | **Fixed** |
+
+"—" means the item wasn't retested in that pass.
+
+### Details
+
+- **N1 (Fixed).** Letter Vault on kv1 lists "QA N1 retest", written Dec 7, 2026, "Reveals: December 8, 2026", "Unlocks in 1 days" (`72b982a7….png`). Before PR #103, the same date was rejected at 10:03 PM MST.
+- **L4 (Fixed).** Focus returns to "Write letter" after the letter dialog is closed.
+- **N3 (Fixed in the page).** /faq shows the support email link underlined (`dbcbf51a….png`). The daily workflow run wasn't checked.
+- **N10 (Fixed).** The detail page of "QA L18 photo and video" now has an "Edit photo" button, the photo, and an "ATTACHED VIDEO" section with a player (`cd154e92….png`).
+- **N11 (Fixed).** The TK Milestones list shows "First Smile" and "First Laugh" once each (`65270d79….png`).
+- **H3 (Fixed).** The Add child Name field shows a "100/100" counter, and an empty save shows an inline "Name is required" under the field (`e29c9960….png`, `2f915898….png`).
+- **M4.** After PR #103, the Photo editor had a "Crop & rotate" section with Free, 1:1, 4:3 and 16:9 presets, Rotation 0°, Cancel and "Save new version" (`84244a66….png`). After PR #104, the browser pass found no crop, rotate or edit control on a Photo memory or on Quick capture (/app/capture); one screenshot shows a photo opened full-screen with only a close X (`b475586d….png`). A code check of master at `c2685bd` shows where the editor is: the memory detail page has an **"Edit photo"** button that links to `/app/photo-editor/:id`, and that page renders the `PhotoCropEditor` component with the hint "Drag the box to move it, or the corner to resize." The Dec 8 pass seems to have looked at the memory page and Quick capture, not the Photo editor. The draggable crop box still needs a browser check through "Edit photo" on a memory that has a photo. Kept as **Partly fixed**.
+- **M5 (Fixed).** Add Memory's Child chips are single-choice, with the hint "Tap the child this memory is about. Only the selected child is tagged." (`75b3810f….png`). The memory "QA M5 R3" was saved with TK, and Monthly Recap lists it under TK with the date Dec 8, which is correct (`71abdab6….png`). The detail page of an older unlinked memory ("QA M3 date test Dec 7") shows "Not linked to a child — Assign this memory so Monthly Recap and timelines count it for the right child." with **Assign to TK** and **Assign to Sec** (`f887dccf….png`). The assign buttons themselves weren't pressed. New Low N14: the feed doesn't show a badge or prompt on unlinked memories (`7acfbf71….png`).
+- **M11 (Fixed).** An empty Photo memory save shows "Add at least one photo or write a caption." directly under Photos (`edd1b10f….png`). After PR #103, that error sat at the bottom of the form (`4e423080….png`). New Low N13: the error stays after a photo is added (`c36e9a6e….png`).
+- **M6 (Fixed).** A 108 MB real PNG gives "big-real.png is too large (max 20 MB per photo in the browser)." A text file renamed to .jpg gives "not-an-image.jpg isn't a valid image file." After PR #103, the toast still said "big-20mb.jpg couldn't be read as an image." (`d9f8f7d3….png`).
+- **M14 (Not fixed).** Settings now has Display name, Email, Current password, New password and Confirm new password fields, with Save name, Update email and Update password buttons (`34901156….png`; after PR #103 there was no Current password field, `9a659e18….png`). But saving the display name "QA Kv One R3" shows the red toast "Could not update name — Failed to update user" (`bfecd3ef….png`), even though `POST /auth/update-user` returned HTTP 200. After a reload, Display name is empty again (`34901156….png`). Update email and Update password weren't exercised.
+
+### Still open and new issues after PRs #103 and #104 (ranked)
+
+### HIGH
+
+- **N2.** The App Store demo account can't sign in, so "Demo accounts — daily verification" fails daily. Not retested. PR #103 added a script to mark the demo emails verified; `tester.android` was still unverified at the time of PR #104 (manual step for Claton).
+- **H4.** "Crucible Lab Accounts" email branding. Not fixed; manual (Neon Console / Emailit).
+
+### MEDIUM
+
+#### M14. Settings name save shows "Could not update name — Failed to update user" and the name doesn't stick
+
+- **Where:** `/app/settings` → Account → Display name, kv1 (Lifetime Keeper), Dec 8, ~12:33 AM MST.
+- **Steps:**
+  1. Sign in as kv1 and open Settings.
+  2. Type a display name, e.g. "QA Kv One R3", and click **Save name**.
+  3. Reload the page.
+- **Expected:** The name saves with a success message, and it is still there after a reload.
+- **Actual:** The red toast says "Could not update name — Failed to update user" (`bfecd3ef….png`), even though `POST /auth/update-user` returned HTTP 200. After the reload, Display name is empty (`34901156….png`). The email-change and password-change fields, including Current password, are present but weren't exercised.
+- **Screenshot:** `bfecd3ef….png`, `34901156….png`
+
+#### M4. Photo editor crop: the draggable box wasn't found in the browser (Partly fixed)
+
+- **Where:** `/app/photo-editor/:id` ("Edit photo" on a memory detail page). The Dec 8 pass checked a Photo memory and Quick capture (/app/capture) instead.
+- **Steps:**
+  1. Sign in as kv1 and open a memory that has a photo.
+  2. Click **Edit photo**.
+  3. In "Crop & rotate", drag the crop box and its corner, then pick a preset.
+- **Expected:** A draggable, resizable crop box on the photo, as PR #104 reported.
+- **Actual:** After PR #103, the Photo editor showed the Free, 1:1, 4:3 and 16:9 presets (`84244a66….png`). After PR #104, the browser pass found no crop, rotate or edit control on the Photo memory or on Quick capture (`b475586d….png`). The code on master (`c2685bd`) has `PhotoCropEditor` with drag-to-move and corner-to-resize on `/app/photo-editor/:id`, reached from "Edit photo". It hasn't been seen working in the browser yet.
+- **Screenshot:** `84244a66….png`, `b475586d….png`
+
+- **N4.** Stripe price-ID startup error is stale config. Not retested; the env update is manual.
+
+### LOW
+
+#### N13. The "Add at least one photo" error stays after a photo is added (new, after PR #104)
+
+- **Where:** Add Memory → Photo → Photos, kv1, Dec 8, ~12:35 AM MST.
+- **Steps:**
+  1. Choose the Photo memory type and click **Save Memory** with no photo and no caption.
+  2. Add a photo.
+- **Expected:** The error clears once a photo is added.
+- **Actual:** "Add at least one photo or write a caption." stays in red under Photos, with "1 photo selected" (`c36e9a6e….png`).
+- **Screenshot:** `c36e9a6e….png`
+
+#### N14. The feed shows no badge or assign prompt for memories not linked to a child (new, after PR #104)
+
+- **Where:** Memory Feed (`/app`), kv1, which has two children.
+- **Steps:** Open the Memory Feed and look at an older memory that isn't linked to a child.
+- **Expected:** The feed card shows that the memory isn't linked, or offers a way to assign it, as the detail page does.
+- **Actual:** The feed card shows no badge or prompt. The "Not linked to a child" notice with Assign to TK / Assign to Sec appears only on the memory's detail page (`7acfbf71….png`, `f887dccf….png`).
+- **Screenshot:** `7acfbf71….png`, `f887dccf….png`
+
+- **N5.** Server accepts non-image bytes declared as `image/jpeg`. Not retested in the browser.
+- **N6.** Stripe products still say "Premium". Not retested; the Stripe Dashboard change is manual.
+- **N7.** A time-limited Keeper isn't told when it ends. Not retested.
+- **N8.** Free Settings never shows the 25-photo cap. Not retested.
+- **N9.** Demo-account workflow's failure hint points at passwords. Not retested.
+
+Still open from 2026-12-04 and not retested since PR #102: L2, L7, L12, L19, L20, L23 (all Low). Still Couldn't test: M15, L14, L24.
+
+### Screenshots from the follow-up passes
+
+Screenshots are referenced by file name and are **not** copied into the repo. They are in `/cursor/stores/user/grok-bot/agents/2dee43e9-d553-49da-9850-887e75c5749d/assets/` on the shared box.
+
+| Box time | Screenshot | What it shows |
+|---|---|---|
+| Dec 7 23:11 | `f70ac5a3c3793a1dc020f1cf90e7c261fd1b77095b67ce902c300a3bea4c332b.png` | kv1 feed, "17 memories" |
+| Dec 7 23:11 | `b707059a9994f7c1a90cd4b86afada9d5ca75e5bbd35f726d3095b00d3df4514.png` | Letter Vault before the N1 retest: TK has 1 letter |
+| Dec 7 23:11 | `72b982a75442de1f66a4e6724a4b80c6a331e40297ed3d2204b718a4c8156a55.png` | N1: "QA N1 retest" saved, reveals December 8, 2026 |
+| Dec 7 23:12 | `c412f9d9ecb4c14bf5f77d598ffb5e34ce9319be2d940656739ca2a9b1827586.png` | M5 after PR #103: Monthly Recap shows "1 Memory" for TK and for Sec |
+| Dec 7 23:12 | `84244a662cc6f11b33c08987c985da86539ca28b78d45f8c4b559f261478eaab.png` | M4 after PR #103: Photo editor "Crop & rotate" with Free, 1:1, 4:3, 16:9 |
+| Dec 7 23:12 | `cd154e9255660fa5d9bd79d4a1f7b4678a36f8be8946e3c62519606d06e64011.png` | N10: "Edit photo", the photo, and "ATTACHED VIDEO" with a player |
+| Dec 7 23:12 | `65270d79a8f9f1028f09d407f34281721ac93be36235f012ed70001702620aea.png` | N11: TK Milestones, no duplicate rows |
+| Dec 7 23:13 | `9a659e18b8a9ead17b081ace80b77eaa53776aa719164367dff1c73e48e6cb5e.png` | M14 after PR #103: Settings Account with Display name, Email, New password; no Current password |
+| Dec 7 23:13 | `a7e9dc4ff0644faa1322d5ffd0b55158ee447828a9dd2d3ba1ea03a512bba27e.png` | Children page on a Free account with "Retest Kid" |
+| Dec 7 23:13 | `dbcbf51a3cf87bb6a30abd0365a20532b1636a9d80c88b3ba132ca4944b17609.png` | N3: /faq support email link underlined |
+| Dec 7 23:13 | `2f9158986ed7cd87203e002e12dea1376b672708acbe371d4142d91b075090dc.png` | Add child: inline "Name is required" |
+| Dec 7 23:14 | `e29c9960900948639660a53ea156c747e2af535604cba79a5f0c469fafce44dd.png` | H3: Add child Name "100/100" counter |
+| Dec 7 23:14 | `d9f8f7d3562dd55906bfaffa685294ab98ee96df76f73a345d4c778a6c0def1f.png` | M6 after PR #103: "big-20mb.jpg couldn't be read as an image." |
+| Dec 7 23:14 | `4e423080a0e7259b3f088f8c9427303489112b4ce100fdda65dfe1340f7fd4a4.png` | M11 after PR #103: "Add at least one photo or write a caption." at the bottom of the form |
+| Dec 8 00:33 | `34901156158d3e4f36913f478b34ac0bbb7c1df99c78b773668581ce0c74395a.png` | M14 after PR #104: Current password field added; Display name empty |
+| Dec 8 00:33 | `bfecd3ef1a8068758ff6ec3b6a4312629212c016a00cae12a862c18904d823ef.png` | M14: "QA Kv One R3" entered, toast "Could not update name — Failed to update user" |
+| Dec 8 00:34 | `edd1b10fa77519fc3a7c51a743bfa321dfc5cadca2b79f96e064353601bbfffd.png` | M11: error directly under Photos |
+| Dec 8 00:34 | `f887dccffe84eacdf3dcf26a0a4ef8411620a237161669b5ba1c710b77879a96.png` | M5: "Not linked to a child" with Assign to TK / Assign to Sec |
+| Dec 8 00:34 | `75b3810f247eebac417f66a0ba5798afbe10b441616e47ce4593323bea500333.png` | M5: single-choice Child chips, TK selected |
+| Dec 8 00:34 | `71abdab661bfe1c9adbcf6a82c6b76cb34fdb9080e8747c829ecd993acd25f45.png` | M5: Monthly Recap, TK "2 Memories", "QA M5 R3" dated Dec 8 |
+| Dec 8 00:34 | `7acfbf71be3fccd268f60e9111e147026be9e49d3cc9524544834414ade312c8.png` | N14: feed card "QA M5 R3" with no child badge |
+| Dec 8 00:34 | `b475586d6ba206878fbc6a8bb604660a04e5e0ddc74e47afaca5ac161cea444e.png` | M4: photo opened full-screen, only a close X, no edit control |
+| Dec 8 00:35 | `c36e9a6eb0257e12d04a9e19800b2e652d7eaf428be86aefe388c284479d2d4a.png` | N13: "1 photo selected" but the error still shows |
+
+### Test data left on kv1 by the follow-up passes
+
+- Memory "QA M5 R3" (linked to TK)
+- Memory "QA M5 link test" (linked to Sec by mistake, from the pass after PR #103)
+- Letter "QA N1 retest" (reveals Dec 8, 2026)
+
+Earlier test data is listed under "Test data left behind" above. No database changes were made in these passes.
 
 ## Test data left behind
 
