@@ -10,7 +10,9 @@ New issues: **High 1, Medium 4, Low 7** (9 from the API pass, 3 found in the bro
 
 **Follow-up after PR #105 (Dec 8, 2026, 2:24 AM MST):** 47 findings: **Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**. New issues N1–N17: 6 fixed, 11 still open (High 1, Medium 1, Low 9). See "Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)".
 
-**Latest — Round 5 retest, 2026-12-14 (after PR #106, merge 205f10d, bundle index-ZuvF_txo.js, kv-api v43):** 47 findings: **Fixed 42, Partly fixed 0, Not fixed 2, Couldn't test 3**. New issues N1–N18: 12 fixed, 6 still open (High 1, Medium 1, Low 4). See "Round 5 retest — 2026-12-14".
+**Latest — Round 6 retest, 2026-12-14 afternoon (bundle index-pQKXvzrj.js with PR #107, kv-api v43, master a64db98):** 47 findings: **Fixed 45, Partly fixed 1, Not fixed 1, Couldn't test 0**. New issues N1–N25: 15 fixed, 10 still open (Medium 3, Low 7; the only High left is H4). See "Round 6 retest — 2026-12-14 (afternoon)".
+
+**Previous — Round 5 retest, 2026-12-14 (after PR #106, merge 205f10d, bundle index-ZuvF_txo.js, kv-api v43):** 47 findings: **Fixed 42, Partly fixed 0, Not fixed 2, Couldn't test 3**. New issues N1–N18: 12 fixed, 6 still open (High 1, Medium 1, Low 4). See "Round 5 retest — 2026-12-14".
 
 The API and served-bundle pass (about 9:50 PM MST) counted Fixed 12, Partly fixed 0, Not fixed 7, Couldn't test 28. A **Browser pass (Dec 7, ~10 PM MST)** then covered those 28 items; the table below has the combined result. See "Browser pass (Dec 7, ~10 PM MST)".
 
@@ -693,6 +695,197 @@ Screenshots are referenced by file name and are **not** copied into the repo. Th
 - Earlier follow-up data is listed in the sections above.
 
 No database changes were made in this pass.
+
+## Round 6 retest — 2026-12-14 (afternoon)
+
+A hands-on browser pass with scripted headless Chromium (Playwright). Unlike the earlier browser tool, it could set a **375px (and 320px) viewport**, record **every network request and console message**, and time spinners. It ran Dec 14, 2026 from about 12:10 to 1:00 PM MST (about 19:10–20:00 UTC).
+
+**Build under test.** keepsakevault.app serves `assets/index-pQKXvzrj.js`. That is newer than Round 5's `index-ZuvF_txo.js` because it includes KeepsakeVault PR #107 (`04ad3e2`, merged Dec 14, 8:13 AM MST: video poster thumbnails before saving, restyled toast and confirm dialog). kv-api is still v43. KeepsakeVault `master` is at `a64db98` (PR #108, demo accounts get `emailVerified` on provision and reset).
+
+**Updated counts, 47 findings from 2026-12-04: Fixed 45, Partly fixed 1, Not fixed 1, Couldn't test 0**
+(Round 5 was Fixed 42, Not fixed 2, Couldn't test 3. Four items moved to Fixed: M15, L14, L24, L12. L23 moved from Fixed to Partly fixed because at 375px the new check showed a layout problem.)
+
+New issues N1–N25: **25 raised, 15 fixed, 10 still open.** Still open: Medium 3 (N4, N18, N19), Low 7 (N17, N20–N25). N18 is raised from Low to Medium. **N19–N25 are new in this pass.** The one High that is still open is H4 (from the original list).
+
+### Accounts used and one that could not be used
+
+- **kv2 (Free), kv3 (Family Vault, lifetime), kv4 (time-limited Keeper, `keeper_expires_at` 2027-01-04):** signed in with the passwords in `/workspace/keepsakevault-qa/accounts.secret` (mode 600, never printed).
+- **kv1 (Lifetime Keeper): could NOT be used.** Its password is only in Claton's Grok Bot vault (`vault_7831008_*`) and is not on the box. The shared throwaway password was tried and was rejected. Every kv1-only step was done with kv3 or kv4 instead. This only affects the L23 and N18 "same data as before" comparisons, so they were re-created fresh on kv4.
+- **kv5 (Free, vault login 8356438):** also vault-only, so not used. Free-tier checks used kv2 and a brand-new Free account.
+- **New throwaway account:** `k1h0f3sx+kvqa1214@mail.grokbot.com` (Free). Created through /signup, verified with the emailed code, onboarded. Password file: `~/.config/qa-agents/ux-ui-testing-password` (mode 600, never printed). Child "Zoë "O'Brien" 🌟" (birthday 0001-01-01), memory "QA R6 memory with 6 mixed photos…".
+- **No database changes at all.** No tier changed, no `UPDATE` run, so there is no undo SQL.
+
+### Results (items that were open or couldn't be tested)
+
+| ID | Item | After PR #106 (Dec 14, ~5:35 AM MST) | Round 6 (Dec 14, afternoon) | Evidence |
+|---|---|---|---|---|
+| M15 | Admin/Oracle endpoints called from free pages | Couldn't test | **Fixed** | Network capture while signed in as Free kv2, visiting all pages (`/app`, children, milestones, on-this-day, search, letters, settings, oracle, dictionary, explore) and a memory detail page: **no** call to `/api/admin/send-to-bizpilot` and **no** call to `/api/oracle/prompt`; every `/api` call was 200. On paid kv3 and kv4, `/api/oracle/prompt` is called (200) from the home feed, and `/api/admin/*` is also never called. (`m15-kv2-memdetail.png`) |
+| L14 | Slow sign-in spinner (incl. unverified account) | Couldn't test | **Fixed** | Unverified `kvqa1214`: the button reads "Checking your account…" for **about 0.8 s** (t+311 ms spinner, t+1073 ms done) at both 375px and 1280px. The 403 comes back and the page explains "This address is not confirmed yet. Signing in sent a new code and replaced any earlier one. Enter the code from the newest email.", with a 6-digit code box, **Verify and continue** and **Send a new code**. Wrong code → red toast "That code didn't work. That code may have been replaced…". Right code → /app/onboarding in 1.2 s. (`l14-unverified-signin-375.png`, `l14-wrong-code-375.png`) |
+| L24 | Settings toggles start OFF at narrow width | Couldn't test | **Fixed** | At 375px (touch, 2x), kv4 and kv2: the 3 toggles first appear at about 1.7 s already showing real values (on, on, off); at no sample were they all OFF. With the network throttled to 50 KB/s and 600 ms latency, a DOM observer saw no switches until real data arrived at 5.5 s, with skeleton placeholders before that. (`l24-kv4-settings-375.png`) |
+| L12 | /login console errors | Not fixed (couldn't reproduce) | **Fixed** | Fresh browser, console and failed requests recorded: **0 console messages and 0 failed requests** on /login, /signup, /forgot-password, /, /pricing and /faq, at 1280px and 375px (12 loads). The only console line anywhere was the expected "403" when signing in to the unverified account. |
+| H4 | "Crucible Lab Accounts" email branding | Not fixed | **Not fixed** | Real verification email received for the new account: sender **"Crucible Lab Accounts <accounts@cruciblelab.org>"**, subject **"Crucible Lab Accounts code: 160724"**, body "Use this code to verify your email: 160724 … This link expires Mon, 14 Dec 2026 19:24:39 GMT … someone requested it for your Crucible Lab Accounts account." KeepsakeVault is not mentioned. See N24 for two more wording problems in the same email. |
+| L23 | Letter title truncates at about 400px | Fixed (narrow width not checked) | **Partly fixed** | Titles no longer truncate. But at 375px a 140-character title squeezes into a **36px-wide column, 580px tall** (about one word per line) because the edit, delete and "Unlocks in…" controls share its row (`letter-created-kv4-375.png`). Widths of the title box: 375px → 36×580, 414px → 75×260, 480px → 141×140, 768px → 173×100. The Edit dialog is fine. |
+| L19 | Black video box until load | Fixed (detail page only) | **Fixed** | kv4 "Retest photo+video kv4": the detail page's video is ready (`readyState 4`, 343×257) and shows no black box. The feed card for that memory shows only its photo (no separate gallery page exists). PR #107 also shows a real poster thumbnail in the Add Memory form right after a video is picked (`video-poster-prestage-kv4-375.png`). |
+| N7 | A time-limited Keeper isn't told when it ends | Fixed (only Lifetime checked) | **Fixed** | kv4 Settings → Subscription & Storage: "Keeper Plan … 50.00 GB … **Keeper access until January 4, 2027**" (`n7-kv4-settings-375.png`). |
+| N2 | App Store demo account can't sign in | Open, unchanged | **Fixed** | KeepsakeVault PR #108 (`a64db98`) now marks emails verified on provision and password reset. tester.ios, tester.expired and tester.android are `emailVerified=true`. "Demo accounts — daily verification" run **49365756229** passed 3/3, and the scheduled runs on Dec 13 (49113351994) and Dec 14 (49293632705) also passed. |
+| N9 | Demo-account workflow's failure hint points at passwords | Open, unchanged | **Fixed** | Read the code on master: `verify-test-accounts.ts` lines 101–106 give EMAIL_NOT_VERIFIED its own message ("a password rotation cannot fix that" plus the `mark:idp-email-verified` command); the generic 403 path still says the stored password may not match. The workflow's failure summary (`demo-accounts.yml` lines 70–76) now leads with the email-verification case and says rotation does NOT fix it. A unit test covers it. Not seen in a failing run (the workflow passes now). |
+| N6 | Stripe products still say "Premium" | Open, unchanged | **Fixed** | `GET /api/subscription/products` now returns "KeepsakeVault **Keeper**" and Family Vault's description says "Everything in **Keeper**". Only the internal `metadata.tier: "premium"` still uses the old word. See N25 for the gift product. |
+| N4 | Stripe price-ID startup error is stale config | Open, unchanged | **Not fixed** | The four `STRIPE_PRICE_ID_*` secrets on kv-api were last updated 2026-06-21 (monthly) and 2026-10-01 (yearly), so they were not touched since Round 5. The startup line itself wasn't re-observed: the 3 of 4 machines are stopped and the retained log window had no startup. |
+| N17 | The display name can't be cleared back to empty | Open, intentional | **Open, intentional** | Settings → Display name still says "Optional. Leave blank to show your email in the app; clearing a saved name is not supported here." Product call. |
+| N18 | A new letter shows a "Written" date one day early | New, Low | **Not fixed (raised to Medium)** | Re-created on kv4 at 12:32 PM MST (19:32 UTC, so not a midnight-rollover case). `POST /api/letters` returns `"writtenAt":"2026-12-14"` (correct), but the card says **"Written Dec 13, 2026"**. See the root cause below. |
+| N12 | Enter in the password box didn't submit the first time | (fixed earlier) | **Still Fixed** | Enter in the password field signed in kv4 in 0.7 s on a fresh page load. |
+
+### Details for items that changed or need explaining
+
+- **M15 (Fixed).** Both halves of the original finding are gone: the admin endpoint is never called from user pages, and Oracle is only requested when the account is entitled to it.
+- **L14 (Fixed).** The response is fast because the code box appears right away; there is no multi-second spinner. Three sign-in attempts to the unverified account sent three emails, and each invalidates the one before. The page says so, which is good, but the code lasts only 5 minutes (see N24).
+- **L12 (Fixed).** It could not be reproduced in 12 clean loads, so I'm calling it Fixed instead of "couldn't reproduce".
+- **N18 root cause (very likely, from the API versus the screen).** The server stores and returns `writtenAt` as a date-only string (`"2026-12-14"`). The web app turns that into a Date at UTC midnight and formats it in the browser's time zone, so every browser **west of UTC** subtracts a day. Same letter, same page, three browser time zones: America/Denver → "Written Dec 13, 2026"; UTC → "Written Dec 14, 2026"; Pacific/Auckland → "Written Dec 14, 2026". The older letter "Retest 2026-12-09 edited" shows "Dec 6" in Denver and "Dec 7" in UTC. It is **not** about the time of day, so it affects every US user all day. The "Reveals: January 15, 2040" line is correct, so reveal dates are formatted a different (correct) way.
+- **L23 / layout (Partly fixed).** The fix made long titles wrap instead of cut off, but the letter card's row layout leaves the title almost no width on a phone.
+
+### New issues found in this pass
+
+#### N19. A memory can hold at most 12 attachments, but the app uploads all the files first and then fails with "Validation failed" (new)
+
+- **Severity:** MEDIUM (a long wait, then an unhelpful error; user thinks the memory failed).
+- **Where:** Add Memory (`/app/add-memory`), Photo type, new Free account `kvqa1214` at 375px.
+- **Steps:**
+  1. Sign in and choose Add Memory → Photo.
+  2. Pick 24 (or 27) small JPEGs at once. The form says "27 photos selected".
+  3. Type some text and press Save Memory.
+- **Expected:** Selecting more than the allowed number is stopped up front ("A memory can hold up to 12 photos"), or the error names the limit.
+- **Actual:** The button shows "Uploading…" for about **68 s (24 files) / 83 s (27 files)**, with no count or progress. Then `POST /api/memories` returns **400** `{"error":"Validation failed","issues":[{"path":"mediaItems","message":"Array must contain at most 12 element(s)"}]}` and the toast says only "**Failed to save — Validation failed**". The memory isn't created. All the files were already uploaded, so they still count towards storage (11.4 MB used for the account after the tests, with only 6 photos on the one saved memory). 6 mixed files saved fine in about 22 s.
+- **Screenshot:** `cap24-result-375.png`
+
+#### N20. Onboarding says "Could not create vault. Try again." for a future birthday (new)
+
+- **Severity:** LOW.
+- **Where:** `/app/onboarding`, step 1, new account `kvqa1214`, 375px.
+- **Steps:**
+  1. In "Step 1 of 5: Child", enter a name and set Birthday to 2099-01-01.
+  2. Press Continue.
+- **Expected:** "Birthday cannot be in the future" next to the field, which is what the Add child dialog says (it shows the toast "Birthday cannot be in the future." without calling the server).
+- **Actual:** A red toast "Could not create vault. Try again." and no hint that the birthday is the problem. Retrying fails again until the date is changed.
+- **Screenshot:** `onb-s1-future-375.png`
+
+#### N21. A birthday in year 0001 is accepted and then shown three different ways (new)
+
+- **Severity:** LOW.
+- **Where:** Onboarding step 1, then `/app/children`, `/app/settings`, and the feed. `kvqa1214`.
+- **Steps:**
+  1. In onboarding step 1, enter a name and set Birthday to 01/01/0001, then Continue.
+  2. Open Children, Settings and the new memory's feed card.
+- **Expected:** A sensible earliest date (or a rejection), and the same date shown everywhere.
+- **Actual:** The child is created. Children shows "**125 yr · 0001-01-01**", Settings shows "**· Jan 1901**" under Children, and the feed card says "**Age 2025y 11m 13d**".
+- **Screenshot:** `children-375.png`, `mem6-saved-375.png`
+
+#### N22. The signed-in app has no "Skip to main content" link, and opening a page by keyboard doesn't move focus into it (new)
+
+- **Severity:** LOW (keyboard users).
+- **Where:** `/app` and `/app/add-memory`, desktop width 1280px, `kvqa1214`.
+- **Steps:**
+  1. Load `/app`. Press Tab 4 times. Focus goes All Children → Memory Feed → Letter Vault → Milestones (the sidebar).
+  2. Focus the **Add Memory** button and press Enter; the page changes to `/app/add-memory`.
+  3. Press Tab 8 times.
+- **Expected:** A skip link (the public pages have one), or focus lands on the new page's heading or first field.
+- **Actual:** Focus stays at the top of the document: after opening Add Memory, Tab walks Memory Feed → Letter Vault → Milestones → Explore → On This Day → Story Series → Monthly Recap → Through the Years, about 17 sidebar links, before the form.
+
+#### N23. The sidebar rows are 40px tall (new)
+
+- **Severity:** LOW (touch targets).
+- **Where:** Open the navigation menu at 375px (any `/app/*` page).
+- **Expected:** Controls at least 44px on each side (`MIN_TAP_TARGET_PX`).
+- **Actual:** Every nav row measures **263×40**. Of 42–45 controls under 44px, most are these rows. The page itself has no horizontal scroll at 375px or 320px (checked on /app, children, milestones, settings, search, on-this-day and letters).
+
+#### N24. Verification email: says "link", lasts 5 minutes, and each sign-in replaces the code (new, goes with H4)
+
+- **Severity:** LOW.
+- **Where:** The code email from `accounts@cruciblelab.org`, received for `kvqa1214` at 12:18–12:21 PM MST.
+- **Expected:** "This code expires in N minutes" and a code that survives a re-sent sign-in for a reasonable time.
+- **Actual:** The body says "**This link expires Mon, 14 Dec 2026 19:24:39 GMT**" although there is no link, only a code. The time is in GMT, not the user's time. The code was valid for **5 minutes** (the expiry was 5 minutes after sending). Every sign-in attempt on the unverified account sends a new code and invalidates the older one (the page does tell you that). I got 3 emails from 3 attempts (1 signup, 2 sign-ins).
+
+#### N25. The Gift Subscription product's description names "QuipVault" (new)
+
+- **Severity:** LOW.
+- **Where:** `GET https://keepsakevault.app/api/subscription/products` (the product behind the gift flow and its Stripe Checkout line item).
+- **Expected:** "Give one year of KeepsakeVault Keeper…".
+- **Actual:** "Give one year of **QuipVault** Keeper to a family you love."
+- **Screenshot:** —
+
+### What worked well in this pass
+
+- **Uploads and validation** on the new Free account at 375px: a zero-byte file ("zero.jpg is empty"), a text file renamed to .jpg ("isn't a valid image file"), a note.txt ("isn't an image (text/plain)"), a PDF, an SVG and a 20 MB invalid file were each refused with a clear toast that names the file. A real GIF, WebP, BMP, tiny PNG, a 6000×4000 JPEG, an 11.9 MB noisy PNG and a fake ".heic" (JPEG bytes) were all accepted. A text memory with quotes, `<b>bold</b>`, 100% and an emoji displays as plain text (no HTML injection).
+- **Free-tier gating:** Letter Vault shows "Keeper feature … Sealed letters are a Keeper feature. See plans"; the Video type says "Video is a Keeper feature — see plans" and offers no video picker; Settings shows "Photos on free plan 6 / 25" and storage "11.4 MB / 512.0 MB".
+- **Search** with blank, one letter, `"%_'<script>alert(1)</script>`, an emoji and "R6" all behaved (no error, no script run).
+- **Sign-up and sign-in:** sign-up reached the code screen in about 1.5 s. Sign-in with a wrong password shows "Invalid email or password" after about 3 s. Enter submits. Tab order on /login follows the visual order with a visible focus ring on every control.
+- **PR #107 UI:** the delete-letter confirm dialog asks you to type DELETE (the button stays disabled until you do), Esc closes it and puts focus back on the trash button, and the new toast "Letter deleted" is clearly visible.
+- **No horizontal scrolling at 375px or 320px** on the main app pages and the public pages, and /pricing at 375px reads fine.
+- **No excess network traffic:** an idle signed-in page made 0 requests in 60 s.
+
+### Not covered, and why
+
+- **kv1 and kv5 sign-ins:** passwords exist only in Claton's Grok Bot vault, so they were not used (see above).
+- **A physical phone:** not available. The 375px and 320px checks used an emulated touch viewport.
+- **A real failing demo-account run (N9):** can't be seen while the workflow passes, so N9 is judged from the code.
+- **N4's startup log line:** not re-observed (see its row).
+- **Checkout and payment:** untouched; no Stripe sessions were created in this pass.
+
+### Screenshots from this pass
+
+Saved in the repo at `findings/keepsakevault/screenshots/2026-12-14-round6/` (about 0.9 MB, 16 images). Earlier rounds' screenshots were not committed.
+
+| File | What it shows |
+|---|---|
+| `m15-kv2-memdetail.png` | M15: Free kv2 memory detail, the page that used to call the admin endpoint |
+| `l14-unverified-signin-375.png` | L14: unverified sign-in with the "not confirmed yet" notice and 6-digit code box |
+| `l14-wrong-code-375.png` | L14: "That code didn't work" toast after a wrong code |
+| `l24-kv4-settings-375.png` | L24: Settings at 375px (Account section; the notification toggles are below it) |
+| `n7-kv4-settings-375.png` | N7: kv4 Settings with "Keeper access until January 4, 2027" |
+| `letter-created-kv4-375.png` | L23 / N18: new letter card at 375px; one word per line, "Written Dec 13, 2026" |
+| `cap24-result-375.png` | N19: "Failed to save — Validation failed" after 24 photos |
+| `onb-s1-future-375.png` | N20: onboarding "Could not create vault" for a 2099 birthday |
+| `children-375.png` | N21: Children list showing "125 yr · 0001-01-01" |
+| `mem6-saved-375.png` | N21: feed card "Age 2025y 11m 13d" for the six-photo memory |
+| `add-child-future-kv4-375.png` | N20 comparison: Add child dialog's "Birthday cannot be in the future." |
+| `video-poster-prestage-kv4-375.png` | PR #107: video poster thumbnail in Add Memory |
+| `confirm-dialog-375.png` | PR #107: delete-letter confirm dialog (type DELETE) |
+| `free-letters-375.png` | Free-tier Letter Vault with the Keeper upsell |
+| `free-video-gate-1280.png` | Free-tier Video type: "Video is a Keeper feature" |
+| `pricing-375.png` | /pricing at 375px |
+
+### Still open after Round 6 (ranked)
+
+#### HIGH
+
+- **H4.** "Crucible Lab Accounts" email branding: still sender, subject and body. Manual: Neon Auth email settings, or send the code email from the app through Emailit.
+
+#### MEDIUM
+
+- **N4.** Stripe price-ID env secrets not updated since Oct 1, so the startup error is still likely. Manual (Fly secrets).
+- **N18.** "Written" date is one day early for every browser west of UTC (root cause above). A web-app fix: format the date-only string without a time zone shift.
+- **N19.** More than 12 attachments: upload everything, then "Validation failed".
+
+#### LOW
+
+- **L23 (Partly fixed).** Letter card title column is 36px wide at 375px.
+- **N17.** Display name can't be cleared (intentional).
+- **N20.** Onboarding future-birthday error is generic.
+- **N21.** Year 0001 birthday accepted and shown three ways.
+- **N22.** No skip link or focus move in the signed-in app.
+- **N23.** Sidebar rows are 40px tall.
+- **N24.** Verification email wording ("link", GMT, 5-minute life).
+- **N25.** Gift product description says "QuipVault".
+
+### Test data left behind by Round 6
+
+| Account | Data |
+|---|---|
+| `k1h0f3sx+kvqa1214@mail.grokbot.com` (Free) | Child "Zoë "O'Brien" 🌟" (0001-01-01); memory "QA R6 memory with 6 mixed photos…" (6 photos); dozens of extra uploaded files from the failed 24- and 27-photo saves (orphans); account verified and onboarded |
+| kv4 (Keeper) | Letter "QA R6 very long letter title…" was **deleted** at the end of the pass (letters back to 1). Several video and photo files picked in the Add Memory form but never saved (no memory created). |
+| kv2, kv3 | Read-only (page views only) |
+
+No database rows were edited by hand. No `UPDATE`, no tier change, no undo SQL.
+
 
 ## Test data left behind
 
