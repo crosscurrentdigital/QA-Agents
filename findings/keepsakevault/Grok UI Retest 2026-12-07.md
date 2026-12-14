@@ -8,7 +8,9 @@ New issues: **High 1, Medium 4, Low 7** (9 from the API pass, 3 found in the bro
 
 **Follow-up after PRs #103 and #104 (Dec 7–8, 2026):** 47 findings: **Fixed 35, Partly fixed 1, Not fixed 8, Couldn't test 3**. New issues N1–N14: 5 fixed, 9 still open (High 1, Medium 1, Low 7). See "Follow-up retest, Dec 7–8, 2026 (after PRs #103 and #104)".
 
-**Latest — follow-up after PR #105 (Dec 8, 2026, 2:24 AM MST):** 47 findings: **Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**. New issues N1–N17: 6 fixed, 11 still open (High 1, Medium 1, Low 9). See "Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)".
+**Follow-up after PR #105 (Dec 8, 2026, 2:24 AM MST):** 47 findings: **Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**. New issues N1–N17: 6 fixed, 11 still open (High 1, Medium 1, Low 9). See "Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)".
+
+**Latest — Round 5 retest, 2026-12-14 (after PR #106, merge 205f10d, bundle index-ZuvF_txo.js, kv-api v43):** 47 findings: **Fixed 42, Partly fixed 0, Not fixed 2, Couldn't test 3**. New issues N1–N18: 12 fixed, 6 still open (High 1, Medium 1, Low 4). See "Round 5 retest — 2026-12-14".
 
 The API and served-bundle pass (about 9:50 PM MST) counted Fixed 12, Partly fixed 0, Not fixed 7, Couldn't test 28. A **Browser pass (Dec 7, ~10 PM MST)** then covered those 28 items; the table below has the combined result. See "Browser pass (Dec 7, ~10 PM MST)".
 
@@ -571,6 +573,124 @@ Screenshots are referenced by file name and are **not** copied into the repo. Th
 - Photo memory "QA M4 R4", linked to TK (`/app/memory/b4b9a524-fe0d-425f-902c-9801105be228`). The crop was cancelled, not saved.
 - kv1's display name is now "QA Kv One". It was empty before testing.
 - Earlier follow-up data: memories "QA M5 R3" (TK) and "QA M5 link test" (Sec), and the letter "QA N1 retest".
+
+No database changes were made in this pass.
+
+## Round 5 retest — 2026-12-14
+
+A browser pass retested the items that were still open after PR #105, after KeepsakeVault PR #106 (merge `205f10d`, merged Dec 9, 8:59 AM MST). The website and the API both have PR #106: keepsakevault.app serves `assets/index-ZuvF_txo.js`, and the API is kv-api v43 on Fly, deployed Dec 14, 2026. The pass used kv1 (Lifetime Keeper), with kv5 for the Free tier, and ran at about 5:34–5:36 AM MST on Dec 14.
+
+**Updated counts, 47 findings from 2026-12-04: Fixed 42, Partly fixed 0, Not fixed 2, Couldn't test 3**
+
+New issues N1–N18: **18 raised, 12 fixed, 6 still open** (still open: High 1, Medium 1, Low 4). N18 was found in this pass.
+
+The earlier sections of this file are unchanged and describe the state after PR #102, PR #104 and PR #105. Where they disagree with this section, this section is newer.
+
+### Results
+
+| ID | Item | After PR #105 (Dec 8, 2:24 AM MST) | After PR #106 (Dec 14, ~5:35 AM MST) |
+|---|---|---|---|
+| N14 | The feed shows no badge or assign prompt for memories not linked to a child | Not retested (open) | **Fixed** |
+| N15 | The photo shows blank for a few seconds while it loads, with no loading indicator | New, Low | **Fixed** |
+| N16 | The Free preset keeps the previous preset's box shape | New, Low | **Fixed** |
+| N5 | Server accepts non-image bytes declared as `image/jpeg` | Not retested (open) | **Fixed** |
+| N7 | A time-limited Keeper isn't told when it ends | Not retested (open) | **Fixed** (only Lifetime checked, see note) |
+| N8 | Free Settings never shows the 25-photo cap | Not retested (open) | **Fixed** |
+| L19 | Black video box until load | Not fixed | **Fixed** (memory detail page; no separate gallery page found) |
+| L2 | Onboarding can't be re-run | Not fixed | **Fixed** |
+| L7 | Explore glitches | Not fixed | **Fixed** (product call, see note) |
+| L20 | Letter body not clickable | Not fixed | **Fixed** |
+| L23 | Letter title truncates at about 400px | Not fixed | **Fixed** (narrow width not checked) |
+| N17 | The display name can't be cleared back to empty | New, Low | Open, intentional (helper text added) |
+| N2 | App Store demo account can't sign in | Not retested (open) | Open, unchanged (data only) |
+| N4 | Stripe price-ID startup error is stale config | Not retested (open) | Open, unchanged (manual) |
+| N6 | Stripe products still say "Premium" | Not retested (open) | Open, unchanged (Stripe Dashboard part, manual) |
+| N9 | Demo-account workflow's failure hint points at passwords | Not retested (open) | Open, unchanged (see note) |
+| H4 | "Crucible Lab Accounts" email branding | Not fixed | **Not fixed** (manual Neon Auth setting) |
+| L12 | /login console errors | Not fixed | **Not fixed** (couldn't reproduce) |
+| M15 | Admin/Oracle endpoints called from free pages | Couldn't test | Couldn't test |
+| L14 | Slow sign-in spinner | Couldn't test | Couldn't test |
+| L24 | Settings toggles start OFF at narrow width | Couldn't test | Couldn't test |
+| N18 | A new letter shows a "Written" date one day early | — | **New, Low** |
+
+### Details
+
+- **N14 (Fixed).** Unlinked memories in the feed now show a "Not linked to a child — open to assign" badge, and the memory page offers the Assign buttons.
+- **N15 (Fixed).** While media loads, the memory detail page shows a "Loading photo…" spinner in the photo area and a "Preparing video…" placeholder in the "ATTACHED VIDEO" area (`b112257c….png`).
+- **L19 (Fixed on the memory detail page).** The video area shows the "Preparing video…" placeholder instead of a black box until the video loads (`b112257c….png`). No separate gallery page was found, so that part of L19 wasn't checked.
+- **N16 (Fixed).** In the Photo editor, choosing 1:1 makes the crop box square (`c978f3b3….png`). Clicking **Free** afterwards unlocks the aspect ratio: the box goes back to a wide rectangle (`e6b49efe….png`, `516c5cba….png`). The crop was not saved.
+- **N5 (Fixed).** A text file named `not-an-image.jpg` is rejected with the toast "Some photos couldn't be added: not-an-image.jpg isn't a valid image file." (`0d2d0c63….png`). A real JPEG uploads fine: "1 photo selected" (`549581dc….png`).
+- **N7 (Fixed, with a caveat).** kv1's Lifetime plan shows "Lifetime access does not expire". A lifetime plan has no end date to show. The original finding was about a **time-limited** Keeper (kv4, `keeper_expires_at` 2027-01-04), and a time-limited Keeper's end date wasn't checked in this pass.
+- **N8 (Fixed).** Free Settings (kv5) shows "Photos on free plan 0 / 25".
+- **L2 (Fixed).** Settings has a "Review setup guide" link (`/app/onboarding?guide=1`) under Display name (`7d7cf605….png`).
+- **L7 (Fixed).** Family Dictionary is no longer in the sidebar and is kept under Explore (`/app/dictionary`) (`b112257c….png`, `e8c0e95b….png`). This was a product call and was flagged to Claton.
+- **L20 (Fixed).** Clicking a sealed letter opens its **Edit letter** dialog, e.g. "QA keyboard letter" (`dabcf699….png`).
+- **L23 (Fixed, narrow width not checked).** Long memory and letter titles wrap instead of being cut off: the memory "QA L23 very long title that keeps going and going to test wrapping on cards and detail pages ok" wraps on its feed card (`e8c0e95b….png`) and detail page (`87ac33dd….png`), and the sealed letter "QA L23 very long title that keeps going and going to test wrapping on cards and detail pages ok and a bit more to reach further toward the limit ok" wraps on its card (`aa503ec8….png`). The original finding was about truncation at about 400px, and a narrow-width check wasn't done.
+- **N17 (Open, intentional).** Settings → Display name now says "Optional. Leave blank to show your email in the app; clearing a saved name is not supported here." (`7d7cf605….png`). PR #106 treated this as intended and added the helper text, with no other change.
+- **N9 (Open, unchanged).** PR #106 said no change was needed because the script already hints at IdP email verification and password drift separately. That wasn't checked in this pass, so N9 keeps its prior open status.
+- **N2 (Open, unchanged).** Data only: the demo account emails still need the manual verify step.
+- **N4 (Open, unchanged).** The Stripe price-ID env update is manual.
+- **N6 (Open, unchanged).** The Stripe Dashboard product names and descriptions are a manual change.
+- **H4 (Not fixed).** Manual Neon Auth email branding setting.
+- **L12 (Not fixed).** Couldn't reproduce.
+- **M15, L14, L24 (Couldn't test).** Same blockers as before.
+
+### Still open and new issues after PR #106 (ranked)
+
+### HIGH
+
+- **N2.** The App Store demo account can't sign in, so "Demo accounts — daily verification" fails daily. Not retested; data only, manual verify step.
+- **H4.** "Crucible Lab Accounts" email branding. Not fixed; manual (Neon Console / Emailit).
+
+### MEDIUM
+
+- **N4.** Stripe price-ID startup error is stale config. Not retested; the env update is manual.
+
+No Medium findings from 2026-12-04 are still open.
+
+### LOW
+
+#### N18. A new letter shows a "Written" date one day early (new, after PR #106)
+
+- **Where:** Letter Vault (`/app/letters`), kv1, sealed letter "QA L23 very long title that keeps going and going to test wrapping on cards and detail pages ok and a bit more to reach further toward the limit ok" for TK, created Dec 14, 2026 at about 5:34 AM MST.
+- **Steps:**
+  1. Sign in as kv1 and create a sealed letter.
+  2. Look at the letter's "Written" date on its card.
+- **Expected:** "Written Dec 14, 2026".
+- **Actual:** The card shows "Written Dec 13, 2026" (`aa503ec8….png`). The Add Memory Date field defaulted correctly to 12/14/2026 at the same time (`549581dc….png`, `0d2d0c63….png`), and the new memory shows "Monday, December 14, 2026" (`87ac33dd….png`), so this is likely a timezone or UTC date bug in the letter's written date.
+- **Screenshot:** `aa503ec8….png`
+
+- **N6.** Stripe products still say "Premium". Unchanged; the Stripe Dashboard change is manual.
+- **N9.** Demo-account workflow's failure hint points at passwords. Unchanged; not retested (PR #106 said no change was needed).
+- **N17.** The display name can't be cleared back to empty. Intentional; helper text added.
+- **L12.** /login console errors. Not fixed; couldn't reproduce.
+
+Still Couldn't test: M15, L14, L24.
+
+### Screenshots from this pass
+
+Screenshots are referenced by file name and are **not** copied into the repo. They are in `/cursor/stores/user/grok-bot/agents/2dee43e9-d553-49da-9850-887e75c5749d/assets/` on the shared box.
+
+| Box time (MST) | Screenshot | What it shows |
+|---|---|---|
+| Dec 14 05:34 | `c95aeb5b944115172b4024d83896cfaaae6b98daeda00eb7e1b52107daafc299.png` | kv1 Memory Feed while loading (skeleton cards) |
+| Dec 14 05:34 | `b112257c42c987477bb863dbb9e4c60702d4602c42ffb58b827d26ed8f10c795.png` | N15 and L19: "QA L18 photo and video" detail page, "Loading photo…" and "Preparing video…"; sidebar without Family Dictionary (L7) |
+| Dec 14 05:35 | `dabcf699362a90e0db06f827e01efeb0e5988ef4eb9dd68d8538e9ec662d4a79.png` | L20: clicking the sealed letter "QA keyboard letter" opens the Edit letter dialog |
+| Dec 14 05:35 | `549581dcacdcfe5e22f0ca878f2c1182ce79c6cc0347f0f3e226bd927f073c38.png` | N5: real JPEG added, "1 photo selected"; L23 long title typed; Date 12/14/2026 |
+| Dec 14 05:35 | `0d2d0c63fec715a53efa26f6f1661053f44063518d9c8dd40720ec4205db8995.png` | N5: "Some photos couldn't be added: not-an-image.jpg isn't a valid image file." |
+| Dec 14 05:35 | `e6b49efeb4acdfed212271e7dfc188c4d05c4a87b26dcec1a5dfdd124a744ebb.png` | N16: Photo editor with Free selected, wide crop box |
+| Dec 14 05:35 | `c978f3b34cc3efd4750742e815506b79dee5a6e2b4dd804ef0b2b6bb54a8de9e.png` | N16: 1:1 selected, square crop box |
+| Dec 14 05:35 | `516c5cbae7057864eb5e770a8646eea835cc046f66108426a83b255e30f03f73.png` | N16: Free selected again, wide crop box (aspect unlocked) |
+| Dec 14 05:36 | `7d7cf6055811a075e70bd8721470e781ab94a798f38491a57177049904ce4efb.png` | L2: Settings "Review setup guide" link; N17 helper text under Display name |
+| Dec 14 05:36 | `aa503ec87875ad6837c1c03862b791f84c0cab68ab57d74def95b7f43c3aecef.png` | N18 and L23: sealed letter "QA L23 very long title …" wraps and shows "Written Dec 13, 2026"; "Letter sealed" toast |
+| Dec 14 05:36 | `e8c0e95b708327bd9019fab809fd2c0d7cea551e7bca92f9bd95d69cc7af6b6c.png` | L23: feed card "QA L23 very long title …" wraps; "Memory saved!" toast; feed "21 memories" |
+| Dec 14 05:36 | `87ac33dd8cd07e97832e1c5bc6e838ddfd08691e0610d2d9c026d7e1ca41c1ad.png` | L23: detail page of the L23 memory, title wraps; "Monday, December 14, 2026"; TK badge |
+
+### Test data left on kv1 by this pass
+
+- Photo memory "QA L23 very long title that keeps going and going to test wrapping on cards and detail pages ok", linked to TK. The crop was not saved.
+- Sealed letter "QA L23 very long title that keeps going and going to test wrapping on cards and detail pages ok and a bit more to reach further toward the limit ok" for TK (reveals January 15, 2043).
+- Earlier follow-up data is listed in the sections above.
 
 No database changes were made in this pass.
 
