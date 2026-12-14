@@ -10,7 +10,7 @@ New issues: **High 1, Medium 4, Low 7** (9 from the API pass, 3 found in the bro
 
 **Follow-up after PR #105 (Dec 8, 2026, 2:24 AM MST):** 47 findings: **Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**. New issues N1–N17: 6 fixed, 11 still open (High 1, Medium 1, Low 9). See "Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)".
 
-**Latest — Round 6 retest, 2026-12-14 afternoon (bundle index-pQKXvzrj.js with PR #107, kv-api v43, master a64db98):** 47 findings: **Fixed 45, Partly fixed 1, Not fixed 1, Couldn't test 0**. New issues N1–N25: 15 fixed, 10 still open (Medium 3, Low 7; the only High left is H4). See "Round 6 retest — 2026-12-14 (afternoon)".
+**Latest — Round 7 retest, 2026-12-14 (evening, after PR #109, merge 86786f8, bundle index-CYW6so2I.js):** 47 findings: **Fixed 46, Partly fixed 0, Not fixed 1 (H4), Couldn't test 0**. New issues N1–N25: 21 fixed, 1 partly fixed (N25), 3 open (N4, N17, N24). Eight new Low items N26–N33. See "Round 7 retest — 2026-12-14 (evening, after PR #109)".
 
 **Previous — Round 5 retest, 2026-12-14 (after PR #106, merge 205f10d, bundle index-ZuvF_txo.js, kv-api v43):** 47 findings: **Fixed 42, Partly fixed 0, Not fixed 2, Couldn't test 3**. New issues N1–N18: 12 fixed, 6 still open (High 1, Medium 1, Low 4). See "Round 5 retest — 2026-12-14".
 
@@ -902,3 +902,122 @@ No database rows were edited by hand. No `UPDATE`, no tier change, no undo SQL.
 
 - No `UPDATE`s were run in this pass.
 - kv3's Family Vault undo is listed under Test accounts above. It was applied by the parent session and has not been undone.
+
+
+## Round 7 retest — 2026-12-14 (evening, after PR #109)
+
+A hands-on browser pass with scripted headless Chromium (Playwright), run Dec 14, 2026 from about 3:15 to 3:55 PM MST (22:15–22:55 UTC). Findings only, no app code changes. Browser time zone was set to **America/Denver** for most checks and to **America/Los_Angeles** for the date checks (N18). Screenshots are in `findings/keepsakevault/screenshots/2026-12-14-round7/`.
+
+**Build under test.** keepsakevault.app serves `assets/index-CYW6so2I.js` (KeepsakeVault PR #109, merge `86786f8`). kv-api was freshly deployed (health `ok`, db ok, r2 ok). Scope doc: `docs/qa/round6-scope.md` in the KeepsakeVault checkout.
+
+**Updated counts, 47 findings from 2026-12-04: Fixed 46, Partly fixed 0, Not fixed 1 (H4), Couldn't test 0.** (Round 6 was Fixed 45, Partly fixed 1, Not fixed 1. L23 moved from Partly fixed to Fixed.)
+
+**New issues N1–N25: 25 raised, 21 fixed, 1 partly fixed, 3 still open.** Newly Fixed this round: **N18, N19, N20, N21, N22, N23**. Partly fixed: **N25** (the API no longer says "QuipVault"; the raw Stripe product text could not be checked, see below). Still open: **N4** (Fly secrets, manual), **N17** (intentional), **N24** (Neon Auth console). H4 is also still open (Neon Auth sender).
+
+**Eight new Low items, N26–N33, are listed after the table.** No new High or Medium.
+
+### Accounts used
+
+- **kv4 (time-limited Keeper, to 2027-01-04):** date, attachment, letter, children and skip-link checks (signed in with the password in `/workspace/keepsakevault-qa/accounts.secret`).
+- **`k1h0f3sx+kvqa1214@mail.grokbot.com` (Free):** regression sweep (login, add memory with 2 photos, letters, children, pricing, settings), the old 0001-birthday child.
+- **One extra throwaway, `k1h0f3sx+kvr7@mail.grokbot.com` (Free):** created through /signup, verified with the emailed code, used only for the onboarding birthday check (N20/N21), because the other accounts are already onboarded and /app/onboarding now redirects them to /app. Password is the shared throwaway password in `~/.config/qa-agents/ux-ui-testing-password` (mode 600, never printed).
+- kv2 and kv3 were not needed. No database changes, no tier changes, no Stripe purchases, no undo SQL.
+
+### Results
+
+| ID | Item | Round 6 | Round 7 | Evidence |
+|---|---|---|---|---|
+| N18 | Date-only values show the day before in US time zones | Not fixed | **Fixed** | Created on kv4 a sealed letter (API returned `writtenAt: "2026-12-14"`) and memories dated 2026-12-14, 2025-12-14 and 2024-01-01, then viewed everything with the browser clock set to **America/Denver** (3:21 PM MST) and **America/Los_Angeles** (2:22 PM PST). Letters list: "**Written Dec 14, 2026**" in both zones. Feed: "Today" for the 2026-12-14 memory, "Dec 14, 2025" and "Jan 1, 2024" for the others. Memory detail: "Monday, December 14, 2026". On This Day lists the 2025-12-14 memory under 2025 ("1 year ago") on the Dec 14 page. Through the Years buckets 2026 (5), 2025 (1), 2024 (1); the Jan 1 2024 memory is **not** pushed into 2023. Series page: "Jan 1, 2024", "Dec 14, 2025", "Dec 14, 2026". Age at capture on the Jan 1 memory is 3m 12d, which matches the 2023-09-20 birthday. (`n18-Denver-letters.png`, `n18-Los_Angeles-letters.png`, `n18-*-feed.png`, `n18-*-otd.png`, `n18-*-tty.png`, `n18-*-series.png`, `n18-*-detail.png`). The public share page was not reachable without sharing a memory, so it was not tested. |
+| N19 | More than 12 attachments uploads first, then "Validation failed" | Not fixed | **Fixed** | Add Memory, kv4, network capture on. **20 JPEGs** picked → red toast "**Too many attachments — Up to 12 photos/videos per memory — you selected 20.**", the form keeps the first 12 ("12 photos selected", 12 previews), and **0 non-GET requests** were made after the pick (no upload started). **13 files** → same toast, 12 kept, 0 requests. **Exactly 12** (each about 4 KB) saves: "Memory saved!", 37 requests (12 × request-url / PUT / confirm, then the memory POST 201), **39.5 s** end to end. Cumulative picks (8, then 8 more) → toast "you selected 16", keeps 12. **12 photos + 1 video** → blocked the same way (0 requests); adding a voice clip on top gets the same toast. **Edit** a memory that already has 12: adding 1 photo → toast "you selected 13", adding 3 → "you selected 15", **0 requests** both times. Remove 2 existing photos (10 left) then pick 5 → toast "you selected 15" and the form ends at exactly 12 (2 added). The test memory's detail page shows a 12-dot photo carousel. Wording nit: see N27; speed: see N31. (`n19-select-n20.png`, `n19-select-n13.png`, `n19-save-n12.png`, `n19-edit-add1-to12.png`, `n19-edit-trim.png`, `n19-cumulative.png`, `n19-mixed.png`, `n19-detail-12photos.png`) |
+| L23 | Letter card title squeezed at 375px | Partly fixed | **Fixed** | At 375px a 120-character title ("QA R7 very long letter title that keeps going…") now sits in a **261px-wide** box (card is 343px), wrapping to 3 lines of 14px text. The edit, delete and "Unlocks in 4,780 days" controls sit on their own row under the title. No horizontal scroll (375/375). (`l23-letters-375.png`) |
+| N20 | Future birthday in onboarding gives generic "Could not create vault" | Open | **Fixed** | New account, /app/onboarding step 1 at 375px, with name filled: **2099-01-01** and **tomorrow (2026-12-15)** → red field message under Birthday "**Birthday cannot be in the future.**", no toast, no network call, the date input is `aria-invalid="true"` with `min=1906-12-14` `max=2026-12-14`. **Today (2026-12-14)** is accepted: vault and child created (POST /api/children 201) and step 2 "Photo" appears. The Add child / Edit child dialogs on /app/children give the same inline messages (future, tomorrow). (`n20-onb-future-375.png`, `n20-onb-tomorrow-375.png`, `n20-onb-today-ok-375.png`, `n2021-child-future-375.png`) |
+| N21 | Year 0001 birthday accepted and shown inconsistently | Open | **Fixed** | Client: in onboarding, Add child and Edit child, **0001-01-01**, **1899-12-31**, **1900-01-01** and **1906-12-13** all show "**Birthday must be on or after 1906-12-14.**" and make no request. Accepted: **today**, **1906-12-14** (today minus 120 years) and **1950-06-15** (a child "QA R7 b1906" shows "120 yr · 1906-12-14"). API direct, signed in (fetch with the session cookie): POST /api/children with 0001-01-01, 1899-12-31, 1906-12-13 → **400** "Birthday must be on or after 1906-12-14"; 2099-01-01 and 2026-12-15 → **400** "Birthday cannot be in the future"; PUT /api/children/:id with 0001-01-01, 1899-12-31 → **400**, 2099-01-01 → **400**. Note: the cut-off is today minus 120 years (1906), so 1900–1906 is also rejected, which is stricter than "1900+" in the brief and matches the scope doc ("max of 1900-01-01 and today − 120y"). See N28 for the old 0001 data and N33 for the API error shape. (`n20-onb-y0001-375.png`, `n20-onb-y1899-375.png`, `n2021-child-y0001-375.png`, `n21-children-after-accept-375.png`) |
+| N22 | No skip link in the signed-in app | Open | **Fixed** (public pages: see N26) | Signed in at 1280 and 375, pages /app, /app/letters, /app/children, /app/settings, /app/add-memory: the **first Tab** lands on "**Skip to main content**" (`href="#main"`, at x16 y16, 187×40, visible focus ring), and **Enter** moves focus to `<main id="main" tabindex="-1">` (URL gets `#main`); the next Tab goes into the page (Add Memory, All children, Add, etc.). Same on /login and /signup (both widths). On /, /pricing, /faq and /trust a first-time visitor sees the **cookie banner first**: the first three Tabs are "Privacy policy", "Decline", "Accept", and the skip link is the **4th** stop (it also works: focus moves to `main#main`). After "Decline" the skip link is the first Tab stop on /pricing. (`n22-app_app-375-tab1.png`, `n22-mkt_login-1280-tab1.png`, `n22-mkt-banner-home-1280.png`, `n22-mkt-afterdecline-pricing-1280-tab1.png`) |
+| N23 | Sidebar rows 40px tall | Open | **Fixed** | `getBoundingClientRect().height` of the sidebar nav links on kv4 at 1280, 768 and 375px (drawer open): Memory Feed **46px**, every other nav row (Letter Vault … Settings, 15 rows) **44px**. Two non-nav controls are still **38px**: the "All Children" selector and "Sign Out" (see N29). (`n23-sidebar-1280.png`, `n23-sidebar-375.png`) |
+| N25 | Gift product description says "QuipVault" | Open | **Partly fixed** | `GET https://kv-api.fly.dev/api/subscription/products` (and the same path through keepsakevault.app) → 3 products: "KeepsakeVault Keeper", "KeepsakeVault Family Vault", "**KeepsakeVault Gift Subscription**" with "Give one year of KeepsakeVault Keeper to a family you love." The word "quip" appears nowhere in the response (case-insensitive). /pricing at 375 and 1280 also has no "Quip". I **couldn't check the raw Stripe product** (the Stripe connection is expired and no purchase was made), so whether the text on a real Checkout page was renamed in the Stripe Dashboard is still unverified. The API route is `/api/subscription/products`; `/subscription/products` without `/api` is a 404. |
+| H4 | "Crucible Lab Accounts" email branding | Not fixed | **Not fixed** | New signup `kvr7`: sender "Crucible Lab Accounts <accounts@cruciblelab.org>", subject "Crucible Lab Accounts code: 106880", body "Use this code to verify your email: 106880 … This link expires Mon, 14 Dec 2026 22:36:26 GMT" (sent 22:31:27 UTC, so 5 minutes). Unchanged. Needs the Neon Auth console or app-sent email. |
+| N24 | Code email says "link", GMT time, 5-minute life | Open | **Not fixed** | Same email as above. Console setting, not app code. |
+| N4 | Fly Stripe price-ID secrets stale | Open | **Not fixed (not tested)** | Fly secrets are not visible from the browser. The live /api/subscription/products returns price IDs `price_1THdaU…` / `price_1THdaQ…`; whether kv-api's secrets match them can't be seen from a browser. Still a manual Fly step. |
+| N17 | Display name can't be cleared | Open, intentional | **Open, intentional** | Settings text unchanged: "clearing a saved name is not supported here." |
+
+### Regression sweep (Free account kvqa1214, scripted browser, 375px and 1280px)
+
+| Check | 375px | 1280px |
+|---|---|---|
+| Login with email and password | to /app in **0.66 s** | to /app in **0.59 s** |
+| Dashboard / feed | loads, no horizontal scroll (375/375) | loads (1280/1280) |
+| Add memory with 2 photos | saved in **6.1 s**, back on /app | saved in **6.0 s**, back on /app |
+| Letters list (Free) | loads, no overflow | loads |
+| Children page | loads; the old 0001 child shows "125 yr · 0001-01-01" | same |
+| Pricing page | loads, no overflow, no "Quip" text | same |
+| Settings | loads, no overflow | same |
+| Console errors | **0** | **0** |
+| Failed requests (HTTP 4xx/5xx) | **0** | **0** |
+| `requestfailed` | 1 `ERR_ABORTED` on an uploaded-image GET during navigation (page was leaving; harmless) | 0 |
+
+### New issues (all Low)
+
+#### LOW
+
+**N26. A first-time visitor on the public pages reaches the skip link only on the 4th Tab.**
+- **Where:** keepsakevault.app /, /pricing, /faq, /trust, fresh browser (no cookie choice), 1280 and 375px.
+- **Steps:** 1. Open /pricing in a fresh browser. 2. Press Tab four times.
+- **Expected:** "Skip to main content" is the first Tab stop (N22).
+- **Actual:** the fixed cookie banner comes first in tab order: Privacy policy, Decline, Accept, then Skip to main content. After the visitor picks Decline or Accept, the skip link is first. Signed-in pages and /login, /signup (no banner) are first-Tab correct. (`n22-mkt-banner-home-1280.png`)
+
+**N27. The "Too many attachments" message counts the memory's existing photos but says "you selected".**
+- **Where:** Edit memory (a memory with 12 photos) and Add Memory.
+- **Steps:** 1. Open a memory with 12 photos, Edit. 2. Pick 1 new photo.
+- **Expected:** a message like "This memory already has 12. You can add 0 more."
+- **Actual:** toast "Up to 12 photos/videos per memory — you selected 13." The user picked 1. The toast also doesn't say that extras were dropped (when over the cap the form silently keeps the first ones). The text says "photos/videos" but the count also seems to include a voice clip (a voice file added on top of 12 photos showed the same toast). (`n19-edit-add1-to12.png`)
+
+**N28. A child saved with an old impossible birthday (before the fix) can't have its name or nickname edited unless the birthday is changed.**
+- **Where:** /app/children → Edit "Zoë "O'Brien" 🌟" (birthday 0001-01-01), kvqa1214, 375px.
+- **Steps:** 1. Edit the child. 2. Change only the nickname. 3. Save.
+- **Expected:** either the save works, or the error explains that the birthday needs a valid date.
+- **Actual:** the dialog stays open with "Birthday must be on or after 1906-12-14." under the date (clear enough, and the user can fix it). Only affects data that was saved before PR #109, so this matters only to accounts like my test one. The feed still shows "Age 2025y 11m 13d" and the Children list "125 yr" for that child. (`n21-legacy-edit-save-375.png`)
+
+**N29. Some tap targets are under 44px.**
+- **Where:** signed in at 375px (and 1280 for the sidebar items).
+- **Actual:** "All Children" selector and "Sign Out" in the sidebar **38px** tall; the edit and delete icon buttons on letter cards are `h-8 w-8` (**32px**). The 15 nav rows are fine (N23).
+
+**N30. Removing a child uses a native browser `confirm()`; deleting a memory or letter uses the styled "Type DELETE" dialog.**
+- **Where:** /app/children → Remove.
+- **Expected:** the same confirm style everywhere (the native box looks out of place and isn't themed).
+- **Actual:** "Remove QA R7 today? Memories are not deleted." in a native browser dialog; then a "Removed" toast.
+
+**N31. Uploads are slow: about 3.3 seconds per photo.**
+- **Where:** Add Memory, kv4, 12 tiny JPEGs (about 4 KB each, 320×240).
+- **Actual:** Save took **39.5 s** for 12 files (3 requests each, one file at a time); 2 photos took 6 s on the Free account. A 12-photo memory of real phone photos would take longer. Uploads appear to run one after another; running a few at once would help.
+
+**N32. I found no way to delete or rename a series.**
+- **Where:** /app/series and the series page.
+- **Actual:** only "New Series" is on the list and no edit or delete control is on the cards or the series page. The test series "QA R7 series" is left behind (empty).
+
+**N33. API validation errors for a child's birthday don't name the field.**
+- **Where:** POST/PUT /api/children with a bad birthday.
+- **Actual:** `{"error":"Validation failed","issues":[{"path":"","message":"Birthday must be on or after 1906-12-14"}]}`. `path` is empty, so an API client (and any form that maps errors by path) can't tell which field failed. The web form validates first, so users don't see this.
+
+#### Not a finding, just noted
+
+- `GET /api/health` is public and lists job queue names and a `recentErrors` count. The `media-process` queue shows **recentErrors: 55** (others 0). I did not upload any video this round, and the 55 may be old; it might be worth a look in the Fly logs.
+
+### Still open after Round 7
+
+- **H4 (High).** "Crucible Lab Accounts" sender, subject and body. Manual: Neon Auth email settings, or app-sent code emails.
+- **N4 (Medium, manual).** Fly price-ID secrets for kv-api. Can't be checked from the browser.
+- **N24 (Low, Neon Auth console).** The code email says "link", gives GMT, and lasts 5 minutes.
+- **N25 (Partly fixed).** The API output is clean. The raw Stripe product text is unchecked.
+- **N17 (Low, intentional).**
+- **N26–N33 (Low, new):** skip link behind the cookie banner, attachment toast wording, old 0001 data, small tap targets, native confirm on child removal, upload speed, no series delete, empty error `path`.
+
+### Test data left behind by Round 7
+
+| Account | Data |
+|---|---|
+| kv4 (Keeper) | Everything created was **deleted in the UI**: memories "QA R7 N18 today / onthisday / jan1" and "QA R7 N19 n12" (12 photos), letters "QA R7 N18 letter" and "QA R7 very long letter title…", children "QA R7 today" and "QA R7 b1906". **Left:** series "QA R7 series" (empty; there is no delete control, see N32) and the uploaded image files from the N19 saves and from selections that were never saved (orphans in storage; all tiny, about 4 KB each, no large files). |
+| `k1h0f3sx+kvqa1214@mail.grokbot.com` (Free) | The 4 sweep memories ("QA R7 sweep 2 photos 375/1280" from the final runs, plus 2 from an interrupted earlier run) were **deleted**. Left from Round 6: the child "Zoë "O'Brien" 🌟" (0001-01-01) and the memory "QA R6 memory with 6 mixed photos…". The new nickname "nick r7" was **not saved** (blocked). |
+| `k1h0f3sx+kvr7@mail.grokbot.com` (Free, new) | Account created, email verified, vault created. Child "QA R7 onb today" was **removed**. The account and an empty vault remain. |
+| kv2, kv3 | Untouched this round. |
+
+No database rows were edited by hand. No `UPDATE`, no tier change, no undo SQL. No Stripe purchase or Checkout session was created.
