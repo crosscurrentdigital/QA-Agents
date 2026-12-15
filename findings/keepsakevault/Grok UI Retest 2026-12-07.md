@@ -10,7 +10,7 @@ New issues: **High 1, Medium 4, Low 7** (9 from the API pass, 3 found in the bro
 
 **Follow-up after PR #105 (Dec 8, 2026, 2:24 AM MST):** 47 findings: **Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**. New issues N1–N17: 6 fixed, 11 still open (High 1, Medium 1, Low 9). See "Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)".
 
-**Latest — Round 8 retest, 2026-12-15 (after PR #110, merge c2847e8, bundle index-D2iIxqkX.js):** original 47 findings: **Fixed 46, Partly fixed 0, Not fixed 1 (H4), Couldn't test 0**. N26–N33: **Fixed 6, Partly fixed 2 (N28, N33)**. N1–N33: 27 fixed, 3 partly fixed, 3 open (N4, N17, N24). New: N34 (Medium), N35 and N36 (Low). See "Round 8 retest — 2026-12-15".
+**Latest — Round 8 retest, 2026-12-15 (after PR #110, merge c2847e8, bundle index-D2iIxqkX.js):** original 47 findings: **Fixed 46, Partly fixed 0, Not fixed 1 (H4), Couldn't test 0**. N26–N33: **Fixed 6, Partly fixed 2 (N28, N33)**. N1–N33: 27 fixed, 3 partly fixed, 3 open (N4, N17, N24). New: N34 (Medium), N35 and N36 (Low). See "Round 8 retest — 2026-12-15". **Round 8b (after PR #111, merge 3fae984): N28 and N33 are now Fixed.** N1–N33: 29 fixed, 1 partly fixed (N25), 3 open (N4, N17, N24).
 
 **Previous — Round 5 retest, 2026-12-14 (after PR #106, merge 205f10d, bundle index-ZuvF_txo.js, kv-api v43):** 47 findings: **Fixed 42, Partly fixed 0, Not fixed 2, Couldn't test 3**. New issues N1–N18: 12 fixed, 6 still open (High 1, Medium 1, Low 4). See "Round 5 retest — 2026-12-14".
 
@@ -1113,3 +1113,20 @@ Also re-checked N18 on kv4: a letter written today shows "**Written Dec 15, 2026
 | kv2, kv3 | Untouched. |
 
 No database rows were edited by hand. No `UPDATE`, no tier change, no undo SQL. No Stripe purchase.
+
+
+### Round 8b — 2026-12-15 (after PR #111, merge 3fae984, bundle index-BPo-k_RY.js)
+
+Quick recheck of the two partly fixed items, run Dec 15, 2026 at about 9:55 AM MST on kv4 (Keeper), at **375px and 1280px**. Findings only. Screenshots: `findings/keepsakevault/screenshots/2026-12-15-round8/r8b-*.png`.
+
+| ID | Round 8 | Round 8b | Evidence |
+|---|---|---|---|
+| N28 | Partly fixed | **Fixed** | Throwaway child "QA R8b 375" / "QA R8b 1280", birthday 2024-05-05. Edit → clear the Birthday box → Save: the request now sends `"birthday": null`, the response has `"birthday": null`, toast "Saved". The list row shows the name and nickname with **no age and no date**. After a **reload** the row is still empty, and reopening Edit shows an empty date box. The app's own `GET /api/children` after a reload returns `"birthday": null` for the cleared child. /app, Add Memory, Settings and Through the Years still load with that child, with no overflow. (`r8b-clear-before-375.png`, `r8b-clear-after-375.png`, `r8b-clear-reopen-1280.png`) |
+| N33 | Partly fixed | **Fixed** | Add child dialog, browser clock set to 2031 and 1990 so the client lets the value through. **2030-01-01** → API 400 `path ["birthday"], field "birthday"`, and the dialog shows the red message "**Birthday cannot be in the future**" **directly under the Birthday field** (the input is `aria-invalid="true"` and `aria-describedby="new-child-birthday-error"`), with **no toast**. **1900-01-01** → "**Birthday must be on or after 1906-12-15**" under the field, no toast. Changing the date to a valid one clears the message. Same at 375 and 1280. (`r8b-n33-future-375.png`, `r8b-n33-past-1280.png`) |
+| Spot-check | — | **Fine** | Add child with a normal birthday: POST `{"name","birthday":"2024-05-05"}` → 201, toast "Child added", row "2 yr · 2024-05-05". Edit nickname and birthday to 2023-03-03: PUT 200, row shows "nick b" and "3 yr · 2023-03-03". Both widths. (`r8b-add-normal-375.png`) |
+
+One thing that looked like a bug and was not: right after the clock test the Children list briefly showed "-399 mo" for "Retest Keeper Kid". That was my browser's fake 1990 clock carrying over to the next page in the same browser. A fresh browser shows "3 yr · 2023-09-20" as usual.
+
+N34, N35 and N36 from Round 8 are untouched by PR #111 and still open, as is the rest of the open list.
+
+**Test data:** the throwaway children "QA R8b 375", "QA R8b 1280" and a third "QA R8b api" (used for the API check) were all removed in the UI. kv4 is back to its two children. Nothing else was created.
