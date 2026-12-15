@@ -10,7 +10,7 @@ New issues: **High 1, Medium 4, Low 7** (9 from the API pass, 3 found in the bro
 
 **Follow-up after PR #105 (Dec 8, 2026, 2:24 AM MST):** 47 findings: **Fixed 37, Partly fixed 0, Not fixed 7, Couldn't test 3**. New issues N1–N17: 6 fixed, 11 still open (High 1, Medium 1, Low 9). See "Follow-up retest, Dec 8, 2026, 2:24 AM MT (after PR #105, merge 1ef1aee, bundle index-S7aGFNze.js)".
 
-**Latest — Round 7 retest, 2026-12-14 (evening, after PR #109, merge 86786f8, bundle index-CYW6so2I.js):** 47 findings: **Fixed 46, Partly fixed 0, Not fixed 1 (H4), Couldn't test 0**. New issues N1–N25: 21 fixed, 1 partly fixed (N25), 3 open (N4, N17, N24). Eight new Low items N26–N33. See "Round 7 retest — 2026-12-14 (evening, after PR #109)".
+**Latest — Round 8 retest, 2026-12-15 (after PR #110, merge c2847e8, bundle index-D2iIxqkX.js):** original 47 findings: **Fixed 46, Partly fixed 0, Not fixed 1 (H4), Couldn't test 0**. N26–N33: **Fixed 6, Partly fixed 2 (N28, N33)**. N1–N33: 27 fixed, 3 partly fixed, 3 open (N4, N17, N24). New: N34 (Medium), N35 and N36 (Low). See "Round 8 retest — 2026-12-15".
 
 **Previous — Round 5 retest, 2026-12-14 (after PR #106, merge 205f10d, bundle index-ZuvF_txo.js, kv-api v43):** 47 findings: **Fixed 42, Partly fixed 0, Not fixed 2, Couldn't test 3**. New issues N1–N18: 12 fixed, 6 still open (High 1, Medium 1, Low 4). See "Round 5 retest — 2026-12-14".
 
@@ -1021,3 +1021,95 @@ A hands-on browser pass with scripted headless Chromium (Playwright), run Dec 14
 | kv2, kv3 | Untouched this round. |
 
 No database rows were edited by hand. No `UPDATE`, no tier change, no undo SQL. No Stripe purchase or Checkout session was created.
+
+
+## Round 8 retest — 2026-12-15
+
+A hands-on browser pass with scripted headless Chromium (Playwright), run Dec 15, 2026 from about 9:12 to 9:40 AM MST (16:12–16:40 UTC), at **375px and 1280px**. Findings only, no app code changes. Screenshots are in `findings/keepsakevault/screenshots/2026-12-15-round8/`.
+
+**Build under test.** keepsakevault.app serves `assets/index-D2iIxqkX.js` (KeepsakeVault PR #110, merge `c2847e8`). kv-api was redeployed and healthy.
+
+**Result for N26–N33: Fixed 6, Partly fixed 2, Not fixed 0, Couldn't test 0.** Fixed: N26, N27, N29, N30, N31, N32. Partly fixed: **N28** (a blank date does not clear the birthday) and **N33** (the API error is right and the edit and onboarding forms show it by the field, but the Add child dialog only shows a toast).
+
+**Totals.** Original 47 findings: Fixed 46, Not fixed 1 (H4), no change. N1–N33: **27 Fixed, 3 Partly fixed (N25, N28, N33), 3 open (N4, N17, N24)**. Three new items, N34–N36 (one Medium, two Low), are listed below.
+
+### Accounts used
+
+- **kv4 (time-limited Keeper):** skip link, attachment toast, uploads, series, tap targets, child removal, API checks.
+- **`k1h0f3sx+kvqa1214@mail.grokbot.com` (Free):** the old 0001-birthday child (N28), the regression sweep.
+- **One new throwaway, `k1h0f3sx+kvr8@mail.grokbot.com` (Free):** created through /signup and verified with the emailed code (sent from accounts@cruciblelab.org, as before), used only for the onboarding birthday error (N33), because the other accounts are already onboarded. Password is the shared throwaway password in `~/.config/qa-agents/ux-ui-testing-password` (mode 600, never printed).
+- No database changes, no tier changes, no Stripe purchases, no undo SQL.
+
+### Results
+
+| ID | Item | Round 7 | Round 8 | Evidence |
+|---|---|---|---|---|
+| N26 | Skip link behind the cookie banner on public pages | Open | **Fixed** | Fresh browser (banner showing), first Tab on /, /pricing, /faq, /trust and /blog at **375 and 1280px**: "**Skip to main content**" (`href="#main"`, x16 y16, 187×40). Enter moves focus to `main#main` (URL gets `#main`), then Tab continues into the page (e.g. /pricing: Monthly → Toggle annual billing → Annual). The banner is still on screen and still reachable by keyboard: the 8-Tab walk on /pricing at 375px reads Skip → KeepsakeVault → Open navigation → … so the banner buttons come later, not first. (`n26-home-375-tab1.png`, `n26-pricing-1280-tab1.png`, `n26-faq-375-tab1.png`) |
+| N27 | Over-limit toast doesn't say how many fit | Open | **Fixed** | Add Memory, kv4, 375 and 1280, 0 upload requests in every case. **20 photos** → "**Too many attachments. You can add 12 more (12 max per memory). 8 files were not added. Photos, videos, and voice clips all count toward the limit.**" and 12 previews. **12 photos + a video**, **+ a voice clip**, and **10 photos + 1 video + 1 voice (12) + 1 more photo** → "This memory already has 12 attachments. Photos, videos, and voice clips all count toward the limit." (11 and 12 fill with no toast). Edit a saved 12-photo memory: add 1 → the same "already has 12" message, 0 requests; remove 3 (9 left) and pick 5 → "**You can add 3 more (12 max per memory). 2 files were not added…**" and the form ends at exactly 12. (`n27-add-20-375.png`, `n27-add-20-1280.png`, `n27-add-12plusvideo-375.png`, `n27-add-mixed13-375.png`, `n27-edit-add1-to12-375.png`, `n27-edit-trim-1280.png`) |
+| N29 | Small tap targets | Open | **Fixed** (see N36 for what is left) | `getBoundingClientRect()` at 375 (drawer open) and 1280: sidebar "All Children" **247×44 / 215×44**, "Sign Out" **263×44 / 231×44**, drawer Close **44×44**, every sidebar link ≥44 tall. Letter card **Edit letter 44×44** and **Delete letter 44×44** (on a sealed letter). Series list **Delete series 44×44**; series page Rename **95×44**, Delete series **122×44**, and the card button 44×44. Children page Edit and Remove icons **44×44**. (`n29-sidebar-375.png`, `n29-letter-icons-375.png`, `n29-letters-1280.png`, `n29-children-375.png`) |
+| N30 | Removing a child uses a native `confirm()` | Open | **Fixed** | Added "QA R8 child 375" and "…1280" (birthday 2024-05-05), then Remove: **0 native dialogs**. Styled dialog "Remove QA R8 child 375? Memories are not deleted — only this child profile is removed from the vault. **Type DELETE to confirm**", buttons Cancel and "Remove child" (disabled until the box reads DELETE; lowercase "delete" keeps it disabled). Esc closes it and the child stays. Confirm → DELETE /api/children/… 200, toast "Removed — … removed from profiles", child gone. Same at both widths. (`n30-remove-dialog-375.png`, `n30-remove-dialog-1280.png`, `n30-after-remove-375.png`) |
+| N31 | Uploads one at a time, about 3.3 s per photo | Open | **Fixed** | Network trace of Add Memory save on kv4 (320-wide JPEGs, 4–6 KB): **max 3 PUTs in flight** at once. **6 photos: 10.1 s at 1280px and 10.6 s at 375px** (about **1.7 s/photo**, was about 3.3). **12 photos: 17.4 s** (was 39.5 s in Round 7; 1.45 s/photo). The 6 photos were made with different widths (220, 240 … 320 px); the memory's carousel shows them **in that same order** (220, 240, 260, 280, 300, 320) at both widths. Saving 2 photos on the Free account still takes about 5–6 s (5.2 s and 6.0 s), so the speed-up shows mainly with bigger batches. (`n31-detail-six1280-1280.png`, `n31-detail-six375-375.png`, `n31-detail-twelve-1280.png`) |
+| N32 | No way to delete or rename a series | Open | **Fixed** | kv4 "QA R7 series" with 2 memories linked. **Rename** (dialog "Rename series", Name and Description): name saved as `QA R8 series renamed 🌟 "q" & <b>` — shown as typed (no HTML injected), survives reload, toast "Series updated". **Delete series** (Delete button on the series page, trash icon on the list card) opens "Delete "…"? **This removes the series only. Every memory stays in your vault.** Type DELETE to confirm". Cancel changes nothing. Confirm → DELETE /api/series/… 200, toast "Series deleted — Memories are still in your vault.", back to the empty Story Series page; the old URL says "Series not found." **Both memories are still in the feed (7 → 7) and open normally.** (`n32-series-detail-375.png`, `n32-rename-dialog-375.png`, `n32-delete-dialog-375.png`, `n32-after-delete-375.png`). Rename edge cases are in N35. |
+| N28 | Child with year-0001 birthday can't be edited | Open | **Partly fixed** | kvqa1214 "Zoë "O'Brien" 🌟" (birthday 0001-01-01), 375 and 1280: Edit opens with an **empty date box** and the text "**The birthday on file is not valid. Enter a correct date or leave blank to clear it.**" ✔. Changing only the nickname and Save → PUT body `{"name":…,"nickname":"nick r8"}` (no birthday) → 200, toast "Saved", nickname shows ✔. Typing 0001-01-01 again is rejected ✔. Entering **2020-01-01** fixes it (PUT with the birthday, list shows "6 yr · 2020-01-01") ✔. **But a blank date does not clear anything**: saving with the date left blank sends no birthday, returns 200 "Saved", and the child still shows "125 yr · 0001-01-01" and the feed still says "Age 2025y 11m 13d". The same happens for a normal child: a valid birthday (2024-05-05) emptied and saved stays 2024-05-05 with a "Saved" toast. So the guidance "leave blank to clear it" is not true. (`n28-edit-open-375.png`, `n28-nick-saved-375.png`, `n28-blank-saved-1280.png`, `n28-blank-valid-1280.png`) |
+| N33 | Birthday API error doesn't name the field | Open | **Partly fixed** | API directly (signed in): POST /api/children with 0001-01-01, 1899-12-31 and 2099-01-01 → 400 `{"error":"Validation failed","issues":[{"path":["birthday"],"field":"birthday","message":"Birthday must be on or after 1906-12-15"}]}` (future: "Birthday cannot be in the future") ✔; same for PUT. To get an API error past the client check I set the browser clock to 2031 (so the client allowed 2030-01-01) and to 1990 (client allowed 1900-01-01): **Edit child** dialog shows the message in red **under the Birthday field** ✔ (375 and 1280); **onboarding** step 1 shows "Birthday cannot be in the future" **under Birthday (optional)** ✔ (375; see N34 for the side effect); **Add child** dialog shows only a red toast "Could not add child — Birthday must be on or after 1906-12-15" and **nothing next to the field** ✘ (375 and 1280). (`n33-edit-future-edit-375.png`, `n33-add-past-1900-375.png`, `n33-onb-future-via-clock-375.png`) |
+
+Items from earlier rounds that are unchanged: H4, N24 (Neon Auth), N4 (Fly secrets, not visible from a browser), N17 (intentional), N25 (raw Stripe name unchecked). Claton said "QuipVault" is an old product name that needs no rename, so N25 is no longer chased.
+
+### Regression sweep (Free account kvqa1214 and kv4)
+
+| Check | 375px | 1280px |
+|---|---|---|
+| Sign-in | to /app in 1.0 s | to /app in 0.6 s |
+| Feed | loads, no overflow (375/375) | loads (1280/1280) |
+| Add memory with 2 photos | saved in 6.0 s | saved in 5.2 s |
+| Letters (Free) | loads, no overflow | loads |
+| Children | loads; the old birthday shows 6 yr after the fix above | same |
+| Pricing | loads, no overflow, no "Quip" | same |
+| Settings | loads, no overflow | same |
+| Console errors | **0** | **0** |
+| Failed requests (4xx/5xx) | **0** | **0** |
+| requestfailed | 1 `ERR_ABORTED` on an uploaded-image GET during page navigation (harmless) | 0 |
+
+Also re-checked N18 on kv4: a letter written today shows "**Written Dec 15, 2026**".
+
+### New issues
+
+#### MEDIUM
+
+**N34. "Today" is rejected as a child's birthday for people ahead of UTC, and onboarding then leaves an empty vault.**
+- **Where:** Add child dialog and onboarding step 1, kv4 and kvr8, 375px, browser time zone **Pacific/Kiritimati (UTC+14)**. The same happens any morning for users in Asia, Australia and NZ (their local date is ahead of the UTC date until local time passes the offset).
+- **Steps:** 1. Set the device time zone to UTC+14 (it was Dec 16, 6:31 AM there, Dec 15, 16:31 UTC). 2. Open Children → Add, name "QA R8 tz". 3. The date box allows up to **2026-12-16** (its `max`), so pick today, 2026-12-16. 4. Save.
+- **Expected:** today's local date is accepted (a newborn's birthday is today).
+- **Actual:** the server answers 400 "Birthday cannot be in the future" because it uses the UTC date (Dec 15). The Add child dialog shows a red toast and stays open. The client's `max` (local today) and the server's rule (UTC today) disagree. The browser clock trick that reaches the server (see N33) in onboarding shows the worse side effect: the **vault is created first, then the child fails**, and the next visit to /app/onboarding redirects to an empty /app (no child, no way back to the onboarding form, though the user can add a child on the Children page). Memories dated local today are accepted (checked the same way, 201). (`tz-kiritimati-child-375.png`)
+
+#### LOW
+
+**N35. Series rename: a blank name gives no message, and a very long name gives a generic one.**
+- **Where:** Series page → Rename, kv4, 1280.
+- **Steps:** 1. Rename. 2. Clear the name, type three spaces, press Enter. 3. Then paste 300 characters and press Enter.
+- **Expected:** a field message ("Name is required", "Names are limited to N characters"), like the child dialogs show; a character counter or limit on the input.
+- **Actual:** blank: nothing happens (no message, no request). 300 characters: toast "**Could not update series**" with no reason (the API answers 400 with `path ["name"]`; the client doesn't show it); the input has no `maxlength` and no counter. (`n32-rename-300-1280.png`)
+
+**N36. Several main buttons are still 32px tall, and dialog buttons are 36–38px.**
+- **Where:** 375 and 1280, kv4.
+- **Actual:** "Write letter" (110×32), "All children" filter on the Letters page (114×32), "Add" on Children (69×32), "New Series" (113×32), "Create First Series" (154×32), "Write the first letter" (137×32). In the styled confirm dialogs (child, series) Cancel is 38px tall and the red confirm is 36–38px. The items named in N29 are all fine; this is the rest of the page.
+
+### Still open after Round 8
+
+- **H4 (High).** "Crucible Lab Accounts" sender, subject and body (confirmed again with the kvr8 signup email). Neon Auth console or app-sent email.
+- **N4 (Medium, manual).** Fly price-ID secrets.
+- **N34 (Medium, new).** "Today" birthday rejected for UTC+ users; onboarding leaves an empty vault.
+- **N28, N33 (Partly fixed).** Blank birthday doesn't clear; Add child doesn't show the API error by the field.
+- **N24, N35, N36, N17, N25 (Low).**
+
+### Test data left behind by Round 8
+
+| Account | Data |
+|---|---|
+| kv4 (Keeper) | Everything I created was **deleted in the UI**: memories "QA R8 N31 six1280 / six375 / twelve" and "QA R8 tz memory", the letter "QA R8 letter", the children "QA R8 child 375", "QA R8 child 1280", "QA R8 clear", and the series (**"QA R7 series" was deleted as part of the N32 test**). Kv4 is back to its Round 5 data. **Left:** orphan image files in storage from uploads and 20-file selections that were never saved or were edited-and-cancelled (all tiny). |
+| `k1h0f3sx+kvqa1214@mail.grokbot.com` (Free) | Both "QA R8 sweep" memories **deleted**. The old child "Zoë "O'Brien" 🌟" is **no longer 0001-01-01**: I gave it nickname "nick r8" and birthday **2020-01-01** while testing N28 (the old bad value can't be recreated now). The Round 6 memory with 6 photos is still there. |
+| `k1h0f3sx+kvr8@mail.grokbot.com` (Free, new) | Account created and verified. It has an **empty vault with no children** (left by the failed onboarding in the N33/N34 test). Nothing else. |
+| `k1h0f3sx+kvr7@mail.grokbot.com` (Round 7) | Unchanged: empty vault. |
+| kv2, kv3 | Untouched. |
+
+No database rows were edited by hand. No `UPDATE`, no tier change, no undo SQL. No Stripe purchase.
