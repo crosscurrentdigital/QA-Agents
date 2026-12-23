@@ -1130,3 +1130,95 @@ One thing that looked like a bug and was not: right after the clock test the Chi
 N34, N35 and N36 from Round 8 are untouched by PR #111 and still open, as is the rest of the open list.
 
 **Test data:** the throwaway children "QA R8b 375", "QA R8b 1280" and a third "QA R8b api" (used for the API check) were all removed in the UI. kv4 is back to its two children. Nothing else was created.
+
+
+## Round 9 retest — 2026-12-23
+
+A hands-on pass with scripted headless Chromium (Playwright, harness in `/workspace/qa-scripts/keepsakevault/`), run Dec 23, 2026 from about 7:35 to 8:05 AM MST, at **390px and 1280px**. Findings only, no app code changes. Screenshots are in `findings/keepsakevault/screenshots/2026-12-23-round9/`.
+
+**Build under test.** keepsakevault.app serves `assets/index-BI_12WN-.js`. kv-api is healthy and includes KeepsakeVault PR #114 (merge `1a39e85`, N34–N36) and PR #115 (merge `7e71c35`, H4). The shared mailer is v1.4.0 (CrucibleLab-ID-mailer PR #8, N24).
+
+**Result for the five retested items: Fixed 4 (H4, N34, N24, N35), Partly fixed 1 (N36), Not fixed 0, Couldn't test 0.** Three new issues: **N37** and **N38** (Medium), **N39** (Low).
+
+### Accounts used
+
+- **kv4 (Keeper):** N34, N35, N36, regression sweep, cleanup.
+- **kvqa1214 (Free):** login, "Create First Series" size.
+- **kvr8 (Free):** login and onboarding check. Unchanged, empty vault.
+- **One new throwaway, `k1h0f3sx+kvr9@mail.grokbot.com` (Free):** signed up through /signup and verified with the emailed code. Used for H4, N24 and the onboarding half of N34. Its password is saved in the QA accounts file (never printed). Left in place, with its vault and one child "QA R9 onb" (birthday 2026-12-24).
+- kv1 and kv5 still fail to sign in (401 Invalid email or password), as in the weekly run.
+- No database changes, no tier changes, no Stripe purchases.
+
+### Results
+
+| ID | Item | Before | Round 9 | Evidence |
+|---|---|---|---|---|
+| H4 | Code emails come from "Crucible Lab Accounts" | Not fixed (High) | **Fixed** | New signup kvr9 at 7:57 AM MST. The email came **From: KeepsakeVault <support@keepsakevault.app>**, subject "**KeepsakeVault code:** ######", body "Use this code to verify your email… You received this because someone requested it for your **KeepsakeVault** account." The three later codes sent by sign-in attempts (7:58, 7:58, 7:59 AM MST) had the same sender. No "Crucible Lab Accounts" or cruciblelab.org anywhere. The code verified the account and landed on /app/onboarding. (`h4-signup-verify-1280.png`, `h4-verified-onboarding-390.png`) |
+| N24 | Code email says "link" and a GMT expiry time | Not fixed | **Fixed** | Same emails: "**This code expires in 5 minutes.**" No "link", no GMT timestamp. |
+| N34 | "Today" birthday rejected for UTC+ users; onboarding leaves an empty vault | Not fixed (Medium) | **Fixed** | Time zone **Pacific/Kiritimati (UTC+14)**: local today **2026-12-24**, UTC today 2026-12-23. **Add child** (kv4, 390 and 1280): birthday 2026-12-24 (the date box's `max`) → POST 201, dialog closed, row "QA R9 tz add 390 · 0 mo · 2026-12-24". **Edit child** (throwaway "QA R9 edit tz", 390): changed to 2026-12-24 → PUT 200 "Saved", and reopening Edit shows 2026-12-24. **Onboarding** (kvr9, 390): local today → POST /vault 201 and POST /children 201 with birthday 2026-12-24, moves on to "Step 2 of 5: Photo". **Still rejected:** local tomorrow (2026-12-25) and tomorrow+1 (2026-12-26), in Add, Edit and onboarding, each shows "**Birthday cannot be in the future.**" under the Birthday field and saves nothing. The rejection comes from the form's own check against local today, so no request goes out. **Onboarding failure path:** after the rejected 2026-12-26, onboarding stayed on "Step 1 of 5: Child", and visiting /app or /app/onboarding again still showed step 1 (no empty vault). (`n34-weekly-add-today-kiritimati-390.png`, `n34-add-today-390.png`, `n34-edit-today-kv4-390.png`, `n34-add-tomorrow-390.png`, `n34-add-far-1280.png`, `n34-edit-far-kv4-390.png`, `n34-onboarding-far-390.png`, `n34-onboarding-after-fail-390.png`, `n34-onboarding-today-390.png`) Side effect found: see **N37**. |
+| N35 | Series rename: blank gives no message; long name gives a generic error | Not fixed | **Fixed** | kv4, 1280 and 390. **Rename** "QA Wk Series": blank → inline "**Name is required.**" under Name (`aria-invalid="true"`), no request, with Save or with Enter. Whitespace only → the same "Name is required." Typing or pasting 300 characters stops at **200** (`maxlength="200"`), and saving stores the 200-character name. **New Series**: blank → "Name is required."; whitespace → "Name is required."; the input is capped at 200. No generic "Could not update series" toast appeared. A normal rename still works. (`n35-rename-blank-390.png`, `n35-rename-spaces-1280.png`, `n35-rename-long-390.png`, `n35-create-blank-1280.png`, `n35-create-blank-390.png`) Side effect found: see **N39**. |
+| N36 | Main buttons 32px tall, dialog buttons 36–38px | Not fixed | **Partly fixed** | See below. |
+
+### Still open from the retest
+
+#### LOW
+
+**N36. Confirm dialog and letter dialog buttons are still under 44px at 390px (partly fixed).**
+- **Where:** Children → Remove, Series → Delete series, Letters → Write letter. kv4, **390px**.
+- **Steps:** 1. Set the viewport to 390px wide. 2. Open Children and tap Remove on a child (don't confirm). 3. Open a series and tap Delete series (don't confirm). 4. Open Letters and tap Write letter.
+- **Expected:** the buttons named in N36 are at least 44px tall on narrow screens, including dialog buttons.
+- **Actual:** **Fixed:** at 390px, "Add" on Children is 69×**44**, "New Series" 113×**44**, "Create First Series" 154×**44**, "Write letter" 110×**44**, "Write the first letter" 137×**44**, the Letters "All children" filter 114×**44**, Rename 95×44 and Delete series 122×44. The Add child, Edit child, New Series and Rename series dialogs have Cancel/Save/Create at **44px**. **Still short:** the Remove child confirm (Cancel 338×**38**, Remove child 338×**36**), the Delete series confirm (Cancel 338×**38**, Delete series 338×**36**), and the Write letter dialog (Cancel 340×**38**, Seal letter 340×**38**). At 1280px everything is unchanged (32px page buttons, 38px dialog buttons), which is fine because the fix targets narrow screens. (`n36-remove-child-confirm-390.png`, `n36-delete-series-confirm-390.png`, `n36-letters-390.png`, `app-kv4-app_children-390.png`, `app-kv4-app_letters-390.png`)
+
+### New issues
+
+#### MEDIUM
+
+**N37. Editing a child whose birthday is "UTC tomorrow" shows it as invalid, and saving clears the birthday.**
+- **Where:** Children → Edit child, kv4, 390 and 1280, browser time zone **America/Denver** (local date 2026-12-23).
+- **Steps:** 1. On a UTC+14 device, add a child with birthday = local today (2026-12-24). This is now accepted (N34). 2. Later, from a device whose local date is still 2026-12-23 (any US time zone that day), open Children → Edit on that child. 3. Press Save without changing anything.
+- **Expected:** the saved birthday 2026-12-24 shows in the Birthday box, and Save keeps it.
+- **Actual:** the Birthday box is **empty** and an amber note says "**The birthday on file is not valid. Enter a correct date or leave blank to clear it.**", even though the list shows "0 mo · 2026-12-24". Save sends `PUT /api/children/<id>` with `"birthday": null`, the server answers 200 "Saved", and the birthday is **gone** from the list. Checked on throwaway children "QA R9 tz add 390" and "QA R9 tz add 1280" at both widths. On the UTC+14 device the same child's Edit shows 2026-12-24 normally. The likely cause: the edit form checks the stored date against the device's local today, while the server now accepts up to UTC today + 1. It happens whenever the viewer's local date is behind the stored birthday, for example a parent in Denver looking at a birthday entered in Sydney or Auckland earlier that day. (`new-edit-ahead-America_Denver-390.png`, `new-edit-ahead-America_Denver-1280.png`, `new-edit-ahead-after-save-390.png`, `new-edit-ahead-after-save-1280.png`)
+
+**N38. A child can't be removed once a Tiny Oracle prompt has been given for them (500).**
+- **Where:** Children → Remove, kv4 (Keeper), 390 and 1280.
+- **Steps:** 1. Children. 2. Tap Remove on "QA Wk Kid" (created by the weekly run on Dec 23; the feed's Tiny Oracle card later picked it). 3. Type DELETE, tap Remove child.
+- **Expected:** the child profile is removed, as the dialog says.
+- **Actual:** `DELETE /api/children/abf84126-…` → **500** "Internal server error", toast "**Could not remove**", and the child stays. The API log shows the cause: `update or delete on table "child_profiles" violates foreign key constraint "oracle_prompts_child_id_fkey" on table "oracle_prompts"`. The other three throwaway children deleted fine (200). Any paid account whose Oracle card has featured a child could hit this. (`new-remove-child-500-390.png`)
+
+#### LOW
+
+**N39. The Delete series confirmation breaks for a 200-character series name.**
+- **Where:** Series → open a series → Delete series, kv4, 1280 and 390.
+- **Steps:** 1. Create or rename a series to a 200-character name (now allowed by the 200 cap). 2. Tap Delete series.
+- **Expected:** the confirmation shows the name, the DELETE box and the Cancel / Delete series buttons.
+- **Actual:** the long name doesn't wrap, so it stretches the dialog. **1280px:** the name, the DELETE box border and both buttons run off the right edge (Cancel at x≈2732, Delete series at x≈2820), so a mouse user sees no buttons. Tab to "Delete series" and Enter still works. **390px:** the dialog starts at the left edge, the title and name are cut off on the right, and the two buttons are 2530px wide, so their labels sit off screen and show as blank bars. Tapping the red bar still deletes. Workaround: rename the series to a short name first. (`new-longseries-delete-confirm-1280.png`, `new-longseries-delete-typed-1280.png`, `new-longseries-delete-confirm-390.png`, `new-longseries-delete-typed-390.png`)
+
+#### Checked, not a finding
+
+- The Edit child dialog shows "Names are limited to 100 characters." under the Name box as soon as it opens, with a 17/100 or 23/100 name. It is grey hint text (`text-muted-foreground`, same colour as the counter), not an error: no red colour, no `role="alert"`, and the input isn't `aria-invalid`. (`edit-open-RetestKeeperKi-390.png`, `edit-open-Secondkv4-1280.png`)
+
+### Regression sweep
+
+`run-weekly.mjs --date 2026-12-23b`: bundle `index-BI_12WN-.js`, API health 200. Public pages (/, /login, /signup, /pricing, /privacy, /terms, /blog, /blog/share-kid-photos-with-grandparents/) and kv4 app pages (/app, children, add-memory, series, letters, settings, /pricing) at **1280 and 390**: **0 console or page errors, 0 broken links out of 19, no horizontal overflow**. Upload checks unchanged and correct (invalid image rejected, >20 MB rejected, 13th attachment refused with the 12-max message, valid photo saved). Compared with the morning run, the 390px small-tap counts dropped on /app (18→14), children (2→1), series (2→1), letters (7→2) and settings (17→14), matching the N36 fix.
+
+### Still open after Round 9
+
+- **N4 (Medium, couldn't test).** Fly Stripe price-ID secrets; waits on Stripe.
+- **N37 (Medium, new).** Edit child clears a birthday of UTC tomorrow.
+- **N38 (Medium, new).** Removing a child with an Oracle prompt fails with 500.
+- **N36 (Low, partly fixed).** Confirm and letter dialog buttons 36–38px at 390px.
+- **N25 (Low, partly fixed).** Gift product description; waits on Stripe.
+- **N17 (Low, intentional).** Display name can't be cleared.
+- **N39 (Low, new).** Delete series confirmation overflows for a 200-character name.
+
+**Open counts: High 0, Medium 3 (N4, N37, N38), Low 4 (N36, N25, N17, N39).**
+
+### Test data and cleanup
+
+| Account | Data |
+|---|---|
+| kv4 | During the N34 run, the restore step opened the wrong rows. It set "Retest Keeper Kid" and "Zoë O'Brien 🌟 QA W1216" to 2026-12-24 and gave "Second kv4" (which had no birthday) 2023-09-20. **All three were put back by targeting each child's own Edit button:** Retest Keeper Kid **2023-09-20**, Zoë O'Brien 🌟 QA W1216 **2020-02-29** (nickname "nick w" kept), Second kv4 **no birthday**. Throwaway children "QA Wk N34", "QA R9 tz add 390", "QA R9 tz add 1280" and "QA R9 edit tz" were removed. Throwaway series (three 200-character "CCC…" series and "QA Wk Series") were deleted, as were memories "QA Weekly Upload Check 2026-12-23" and "…2026-12-23b". **Left:** child "**QA Wk Kid**" (from the weekly run), which can't be removed because of N38. kv4 ends with Second kv4, Retest Keeper Kid, Zoë O'Brien 🌟 QA W1216, **plus QA Wk Kid**. Series: only "QA W1216 series 🌟 'q'". |
+| kvqa1214, kvr8 | Nothing created. |
+| kvr9 (new) | Left in place: verified, vault created, child "QA R9 onb" (2026-12-24), onboarding stopped at step 2. |
+
+No database rows were edited by hand.
