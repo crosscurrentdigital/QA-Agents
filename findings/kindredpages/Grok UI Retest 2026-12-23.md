@@ -156,3 +156,94 @@ Paywall and free-tier limits are off in production, so missing paywall prompts w
 - **Real Kindle files from a device:** clippings were written to match the Kindle format; the notebook HTML was a public example of a real export.
 - **Screen reader pass:** checked from the accessibility tree and computed styles only.
 - No visual CAPTCHA appeared.
+
+
+---
+
+# Second retest (after PR #88)
+
+- **Shipped since the first retest:** KindredPages PR #88 "Fix Kindle retest findings (idempotent import, offline Notes, notebook parsers)", merge `d868b20` at 9:59 AM MT.
+- **Deploy check:** At 9:59 AM MT the live bundle was still `assets/index-BI_EHMaw.js`. By 10:01 AM MT it had changed to `assets/index-7L4WL3Kw.js`, and the new bundle contains the new import result text "already in your notebook".
+- **When:** Wednesday, December 23, 2026, about 10:01 AM–10:25 AM America/Denver
+- **Widths:** desktop 1366 px, phone 390 px, narrow phone 320 px. Headless Chrome via Playwright.
+- **Accounts:** the same throwaway accounts 1 and 2. No database changes. Renee's account was not touched. Account 1 was signed out once during a draft check and signed back in with the test password.
+- **Screenshots:** `/workspace/kp-notes-test/shots/r2-*.png` and `/workspace/kp-notes-test/retest/r2-*` on the tester's box, not committed. Scripts: `/workspace/qa-scripts/kindredpages/r2-*.mjs` and `rt-*.mjs`.
+
+**Second retest counts: Fixed 8, Partly fixed 2, Not fixed 1, Couldn't test 0**
+
+**Still open plus new, by severity:** HIGH 0 · MEDIUM 2 · LOW 3 (5 total)
+
+## Second retest results
+
+| ID | Item (first retest) | Status | Evidence (second retest) |
+|---|---|---|---|
+| R-01 | Re-importing the same Kindle paste duplicates every clipping | **Partly fixed** | My Clippings: account 2 re-imported the main file (desktop), the LF file (390 px) and the Walden paste (320 px); each said "imported 0 … N already in your notebook" and entries stayed at 26. A fresh Silas Marner paste imported 2 ("1 bookmark skipped, 1 duplicate in paste"), and importing it again said "imported 0 … 2 already in your notebook" (28 → 28). The real On Writing notebook HTML re-imported with "imported 0, skipped 13, 13 already in your notebook". Table HTML after table CSV: "imported 0 … 2 already in your notebook". **Still duplicates:** the Middlemarch notebook HTML, whose entries carry a chapter ("Chapter 1 · Loc. 180"), said "imported 3" on re-import and added all 3 again (50 → 53). The "Notebook export" CSV said "imported 2, skipped 1, 1 already in your notebook" on re-import (53 → 55). See S-01. |
+| R-02 | Notebook HTML exports lose the book title | **Fixed** | Real On Writing export on account 2: 13 entries under "On Writing: A Memoir of the Craft" / Stephen King. Middlemarch notebook HTML: under "Middlemarch" / George Eliot, chapter kept as "Chapter 1 · Loc. 180". No "Unknown book" or "Chapter 1" source was created. |
+| R-03 | "Notebook export" CSV becomes one junk entry | **Partly fixed** | Both "Notebook export" CSV pastes were detected as `notebook-export` and split into separate entries under "Middlemarch" / George Eliot, with notes typed as notes. No junk entry. **But** pages come out as "12,L" and "13,L" (shown as "p. 12,L"), and quoted passages keep their straight quote marks. See S-04. |
+| R-04 | Offline reload shows the sign-in message | **Fixed** | Desktop, 390 and 320 px, signed in, service worker active: offline reload shows "You are offline — Your reading notes will load again when you reconnect. Household library data on this device is still available in the Library tab." No sign-in prompt. |
+| R-05 | Printed discussion sheet puts the citation alone on page 2 | **Not fixed** | Letter PDF is still 2 pages, and worse: page 1 now holds only the title, author and book notes, and the whole Chapter One section (question, passage, citation) starts on page 2. See S-03. |
+| R-06 | Page "abc" accepted | **Fixed** | Page `abc`, `-5` and `0` are refused with "Page should be a positive number, a range like 12–14, or roman numerals like iii." `12`, `12-14`, `iii` and `xiv` still save. `12a` and `12,L` are still accepted (S-05). |
+| R-07 | Short notes addresses open the Library under the service worker | **Fixed** | With the service worker controlling the site, `/compose`, `/search`, `/sources`, `/sources/<id>`, `/compose/<id>`, `/backup`, `/more`, `/tags`, `/billing`, `/favorites`, `/deleted` and `/random` all end on the matching notes screen. |
+| R-08 | Close throws away an unsaved draft | **Fixed** | Desktop and 390 px: after Close, reopening Add (and reloading Add) brings back the source and passage. Editing an existing entry is not affected by the draft, and saving clears it. Two new draft problems: S-02 and S-05. |
+| R-09 | Two offline banners, lower one library-only | **Fixed** | Only the "Working offline" banner remains above the offline message; the second strip is gone. |
+| R-10 | Some tap targets under 44 px | **Fixed** | At 390 and 320 px: star ★ 44×44, Library filter 79×44, chapter chips 44×44, phone logo 44×44. |
+| R-11 | Empty discussion question gives no message | **Fixed** | Desktop and 390 px: "Write a question or note first." Nothing added. |
+
+## Kindle import detail (second retest, account 2)
+
+| Check | Result |
+|---|---|
+| My Clippings still works | Fresh Silas Marner paste (BOM + CRLF): "imported 2, skipped 2, 1 bookmark skipped, 1 duplicate in paste"; highlight → quote, note → note, accents, quotes and emoji kept, page and location kept |
+| Re-import same My Clippings paste | No duplicates (main file, LF file, Walden, Silas Marner) |
+| Real notebook HTML keeps title | Yes, "On Writing: A Memoir of the Craft" |
+| Notebook HTML with chapter heading keeps title | Yes, "Middlemarch"; re-import duplicates (S-01) |
+| "Notebook export" CSV parses | Yes, split into entries under Middlemarch; page "12,L", quote marks kept (S-04); re-import partly duplicates (S-01) |
+| Table CSV / table HTML | Recognised as already saved across formats when text matches |
+| Malformed / empty paste | "No Kindle highlights or notes were found in that paste." / "Paste or upload Kindle export text." |
+
+## Still open and new issues (second retest)
+
+## MEDIUM
+
+### S-01 (still open, R-01). Re-importing a notebook export still duplicates entries that have a chapter
+- **Where:** Notes → More → Backup and import → Kindle import; account 2; desktop and 390 px.
+- **Steps:**
+  1. Import the Middlemarch notebook HTML (entries get chapter "Chapter 1 · Loc. 180").
+  2. Import the same HTML again.
+  3. Do the same with the "Notebook export" CSV.
+- **Expected:** "imported 0 … already in your notebook", no new entries.
+- **Actual:** The HTML re-import said "Kindle: imported 3, skipped 0." and added all 3 again (entries 50 → 53). The CSV re-import said "imported 2, skipped 1, 1 already in your notebook" and added 2 (53 → 55); only the entry with no chapter ("Loc. 455") was recognised. Re-imports of My Clippings and of the real On Writing HTML, whose entries have no chapter, are correctly skipped. The saved-entry comparison reads the location only when the chapter starts with "Loc.", so entries stored as "Chapter 1 · Loc. 180" never match. Account 2's Middlemarch now holds 14 entries, several of them copies.
+
+### S-02 (new). An unsaved Add draft stays on the device after sign-out and appears for the next account
+- **Where:** Notes → Add; same browser profile; desktop.
+- **Steps:**
+  1. As account 1, open Add, type a source and passage, click Close.
+  2. Account menu → Sign out.
+  3. Sign in as account 2 (same household) and open Add.
+- **Expected:** The draft is cleared on sign-out, or kept only for the account that wrote it.
+- **Actual:** Account 2's Add form opened pre-filled with account 1's draft ("Account one private draft source" / "Account one private draft words"). The draft is stored in localStorage (`kindredpages.notes.compose-draft.v1`), and the key is still present after sign-out. Notes are meant to stay private to each person, so an unsaved draft should not show up for someone else who uses the same browser. Nothing was saved from it.
+
+## LOW
+
+### S-03 (still open, R-05). Printed discussion sheet still runs to 2 pages, now with the chapter on page 2
+- **Where:** Book → Discussion → Print; Pride and Prejudice; Letter PDF.
+- **Expected:** One page.
+- **Actual:** Page 1 has only "Pride and Prejudice", "Jane Austen" and the book notes, with the rest of the page blank. Page 2 has Chapter One, the question, the passage and the citation. Before PR #88 the split was the other way (content on page 1, citation alone on page 2).
+
+### S-04 (still open, R-03). "Notebook export" CSV saves pages as "12,L" and keeps quote marks around passages
+- **Where:** Kindle import; account 2; desktop.
+- **Actual:** Rows like "Highlight,yellow,Chapter 1 > Page 12,Location 180" are saved with page "12,L" and shown on the card as "Middlemarch, George Eliot, Chapter 1 · Loc. 180, p. 12,L". Passages that are quoted in the CSV keep the straight quotes, while the same passage from the HTML export has none. Because the text and page differ, the same passage imported from the CSV and from the HTML is kept twice.
+
+### S-05 (new). A kept draft can't be cleared, and loose page values are still accepted
+- **Where:** Notes → Add; accounts 1 and 2; desktop and 390 px.
+- **Actual:** Clearing every field of a restored draft and clicking Close does not drop it; reopening Add brings the old draft back. There is no Discard control, so the only way to get rid of a draft is to save it. Separately, Page `12a` and `12,L` still save and show as "p. 12a" and "p. 12,L", although `abc` is now refused.
+
+## Regression check (second retest)
+
+- Notes screens Recent, Search, Sources, More, Tags, Favorites, Recently deleted, Backup, Plan and Open at random loaded at 1366, 390 and 320 px with no horizontal overflow and no console or page errors.
+- Search "hobbit" found 1 entry. Edit header still says "Edit"; edit form width 720 / 330 / 264 px.
+- Add, edit, delete (with "Delete this entry? Delete / Keep" confirm) and Undo worked at 390 px.
+- Offline save still says "You are offline. This entry was not saved, but your text is still here." Offline search still says "You are offline. Search needs a connection."
+- Library loaded with its 3 books, library search for "pride" found Pride and Prejudice, and the Notes tab returned to Notes → Recent.
+- Sources list and "Author not set" unchanged. Plan page wording unchanged.
+- Old sources from the first retest ("Unknown book", "Chapter 1", "Notebook export") are still on account 1; PR #88 does not move entries imported before the fix.
