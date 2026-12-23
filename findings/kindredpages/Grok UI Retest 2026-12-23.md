@@ -1,0 +1,158 @@
+# Grok UI Retest 2026-12-23
+
+- **App:** https://kindredpages.app (production), notes app at `/app`.
+- **Tester:** Grok Bot (Kindred Pages UI/UX) for Claton Butcher
+- **Retests:** `findings/kindredpages/Grok UI Testing 2026-12-23.md` (KPN-01 to KPN-20, the notes release pass).
+- **Shipped since:** KindredPages PR #87 "Fix commonplace notes UX findings including Kindle import", merge `bf4968c` at 9:29 AM MT. PR #84 (marketing landing rebuild, `7c18961`, 9:47 AM MT) landed during the retest; it changed only marketing pages and `netlify.toml` marketing entries, not the app bundle.
+- **Deploy check:** At 9:30 AM MT the live app bundle changed from `/assets/index-CiwQ9hoM.js` to `/assets/index-BI_EHMaw.js`. The new bundle no longer contains "Stripe is not configured" and contains the new "Author not set" text. `/compose` and `/search` now answer 302 to `/app?tab=notes&np=…`. Still `index-BI_EHMaw.js` at 9:48 AM MT.
+- **When:** Wednesday, December 23, 2026, about 9:30 AM–9:50 AM America/Denver
+- **Widths:** Desktop Chrome at 1366 px (plus 1280 and 1024 checks), tablet 768 px, phone 390 px, narrow phone 320 px. Headless Chrome via Playwright. No physical phone.
+- **Accounts:** the same throwaway accounts as the first pass, `k1h0f3sx+kindredpages1-2026-12-23@` and `k1h0f3sx+kindredpages2-2026-12-23@` (mail.grokbot.com). No database changes. Renee's account was not touched.
+- **Screenshots** are kept on the tester's box in `/workspace/kp-notes-test/shots/` and `/workspace/kp-notes-test/retest/` and are not committed. Scripts are in `/workspace/qa-scripts/kindredpages/` (`rt-*.mjs`).
+
+**Retest counts: Fixed 13, Partly fixed 4, Not fixed 3, Couldn't test 0**
+
+**Still open plus new, by severity:** HIGH 0 · MEDIUM 3 · LOW 8 (11 total)
+
+---
+
+## Summary
+
+The Kindle import works now for **My Clippings.txt** in every BOM and line-ending variant tried, with highlights, notes, bookmarks, duplicates inside one paste, accents, emoji, long highlights, pages and locations all handled. It is still wrong for the **Kindle notebook HTML export**, which files every entry under "Unknown book" or under a chapter name instead of the book, and for the **notebook CSV export** that starts with "Notebook export", which becomes one junk entry. **Importing the same paste again adds every clipping a second time**; duplicates are only removed within a single paste.
+
+The desktop Add/edit form width, the printed discussion sheet, the Plan page wording, the edit header, the missing-entry screen, negative pages, the future-year message, the logo, the API key Copy button, source matching, the library focus ring and the notes-first sign-in and FAQ text are all fixed.
+
+Still not fixed: reloading Notes while **offline** still shows the signed-out "Sign in" message (medium), **Close** still throws away an unsaved draft without asking, and an empty discussion question still gives no message.
+
+Paywall and free-tier limits are off in production, so missing paywall prompts were not counted.
+
+---
+
+## Retest results
+
+| ID | Finding (first pass) | Status | Evidence (retest) |
+|---|---|---|---|
+| KPN-01 | Kindle import never imports anything | **Partly fixed** | My Clippings on account 2 (BOM + CRLF, four books, highlight/note/bookmark, one duplicate, curly quotes, em dashes, accents, emoji, ~3,179-character highlight, locations with and without pages, one malformed block): "Kindle: imported 5, skipped 2, 1 bookmark skipped, 1 duplicate." The note was saved as a note; accents, curly quotes, emoji and the long highlight survived; page and location were kept. LF without BOM gave the same result. A unique Walden paste at 390 px imported 2. Table-style CSV and HTML (Title, Author, Highlight, Page) imported 2 each under Middlemarch. Malformed paste now says "No Kindle highlights or notes were found in that paste." Empty paste still says "Paste or upload Kindle export text." **Still wrong:** the real notebook HTML export (On Writing, Stephen King; 13 entries) imported all 13 under a source named **"Unknown book"** with author Stephen King. The Middlemarch notebook HTML filed its 3 entries under a source named **"Chapter 1"**. The notebook CSV starting "Notebook export" was read as clippings and saved **one junk entry** titled "Notebook export" holding the whole CSV text. See R-02 and R-03. Re-importing duplicates, see R-01. |
+| KPN-02 | Add and edit forms squeezed to 192 px on desktop | **Fixed** | "The words" width: 1366 → 720 px, 1280 → 720 px, 1024 → 720 px, 768 → 658 px, 390 → 330 px, 320 → 264 px. Edit screen at 1366 → 720 px, 390 → 330 px. |
+| KPN-03 | Printed discussion sheet includes app chrome | **Fixed** | Letter PDF of Pride and Prejudice discussion: only title, author, book notes, chapter, questions and passages. No header, buttons, edit form, Remove links or tab bar. One small leftover: the citation line alone on page 2 (R-05). |
+| KPN-04 | Reloading notes offline tells a signed-in person to sign in | **Not fixed** | Desktop, 390 and 320 px, service worker active: after an offline reload the page still shows **"Reading notes stay private to you — Sign in with your CrucibleLab-ID to save quotes, highlights, and reflections."** See R-04. |
+| KPN-05 | Plan page shows Stripe setup message and 15 entries | **Fixed** | Plan: "Free plan · 36 entries, 14 books (free tier includes up to 100 entries and 10 books — see Pricing for details)" and "Checkout is not available here yet. See Pricing for plan details, or contact support if you need help upgrading." Pricing (after the landing rebuild) says "Up to 100 reading-note entries". |
+| KPN-06 | Notes links in a new tab give "Page not found" | **Partly fixed** | Navigation and card links now point to `/app?tab=notes&np=…` and open the right notes screen in a new tab, even with the service worker controlling the site. Short addresses such as `/compose`, `/search` and `/sources/<id>` now redirect (302) to the notes screen on a fresh visit, but once the service worker controls the site they open the **Library** instead. See R-07. |
+| KPN-07 | Offline save says only "Could not save that." | **Fixed** | Desktop and 390 px: "You are offline. This entry was not saved, but your text is still here." The text stayed in the form. Offline search: "You are offline. Search needs a connection." |
+| KPN-08 | Close discards an unsaved draft without asking | **Not fixed** | Typed a passage on Add, clicked Close: went straight to Recent with no question; Back to Add showed an empty form. See R-08. |
+| KPN-09 | Logo takes you from Notes to the Library | **Fixed** | Logo ("KindredPages home") now links to `#notes`; clicking it on Notes → Recent stays on Notes → Recent. |
+| KPN-10 | Missing or someone else's entry shows an empty edit form | **Fixed** | Account 2 opening account 1's entry, and account 1 opening a nonexistent or invalid id: "That entry isn't in your book." with **Back to Recent**, no form, no Save or Delete. |
+| KPN-11 | Negative page numbers accepted | **Fixed** | Page `-5`: "Page should be a positive number, a range like 12–14, or roman numerals like iii." Not saved. Page `abc` is still saved, see R-06. Old entries saved with `-5` before the fix still show it. |
+| KPN-12 | Offline notice appears twice and talks only about the library | **Partly fixed** | The repeated notice is gone. Two banners remain: "Working offline — Reading notes will load again when you reconnect. Your library on this device is still here." and below it "You're offline. Your library on this device is still here. Household sync will resume when you reconnect." The second is still library-only. See R-09. |
+| KPN-13 | Edit screen header says "Add" | **Fixed** | Header on an existing entry reads "Close · Edit · Auto" on desktop and phone. |
+| KPN-14 | Small tap targets | **Partly fixed** | Now 44 px tall: source links under cards, tag chips, Backup buttons, Library search (44 px). Still small at 390 and 320 px: star ★ 41×44, Library filter 79×24, chapter chip "1" 33×44, header logo 34×34. See R-10. |
+| KPN-15 | Library search and filter show no keyboard focus | **Fixed** | On keyboard focus the search box and the filter wrapper each get a 2 px solid outline (rgb(43, 95, 82)); visible in the screenshot. Desktop and 390 px. |
+| KPN-16 | New API key has no Copy button | **Fixed** | Created a key on account 2 at desktop and 390 px: **Copy** (70×45) sits next to Show. Clicking it put 32 characters on the clipboard (length only checked; no key value was printed or recorded). No "Copied" confirmation appears, which is minor. Both test keys were revoked afterwards. |
+| KPN-17 | Source list shows "book" for a missing author; case makes a second book | **Fixed** | Sources with no author now read "Author not set". On account 2, "Retest Case Book" / Case Author, then "retest case book" with no author, then "RETEST CASE BOOK" / "case author" all landed in one source (3 entries). The older "pride and prejudice" duplicate on account 1 was not merged. |
+| KPN-18 | Future year message doesn't explain the limit | **Fixed** | Year 3026: "Year should be between 1 and 2100, like 2004." 1851 still saves. |
+| KPN-19 | Sign-in and FAQ still lead with the library | **Fixed** | Signed-out `/app` headline: "Keep every passage worth remembering." FAQ heading: "Questions about reading notes and your home library." How it works now says "KindredPages is a reading notebook first…"; Offline lists "Reading notes you already loaded in this session…". |
+| KPN-20 | Empty discussion question does nothing and says nothing | **Not fixed** | Desktop and 390 px: empty question, **Add to the sheet**: nothing added, no message. See R-11. |
+
+---
+
+## Still open and new issues
+
+## MEDIUM
+
+### R-01 (new). Importing the same Kindle paste again duplicates every clipping
+- **Where:** Notes → More → Backup and import → Kindle import; accounts 1 and 2; desktop, 390 and 320 px.
+- **Steps:**
+  1. Import a My Clippings paste and note the result line.
+  2. Paste the same text again and click **Import clippings**.
+  3. Open Recent or Sources, or download the JSON export.
+- **Expected:** Clippings already in the notebook are recognised as duplicates and skipped, and the result line says so.
+- **Actual:** Account 2, main clippings file: first import "imported 5, skipped 2, 1 bookmark skipped, 1 duplicate" (entries 1 → 6). Same paste again: again "imported 5 … 1 duplicate" (6 → 11). The LF variant again: 11 → 16. Each of the 5 clippings is now in the notebook three times. Unique Walden paste at 390 px: "imported 2" (22 → 24); same paste again at 320 px: "imported 2" (24 → 26), Walden now shows 4. Account 1: table HTML imported the same two Middlemarch rows the table CSV had just added (entries 34 → 36). The server only removes duplicates within one paste; it does not compare against entries already saved. People who import their clippings file again after adding new highlights, which is the normal way to use it, will get copies of everything.
+
+### R-02 (new; remaining part of KPN-01). Notebook HTML exports lose the book title
+- **Where:** Kindle import; account 1; desktop.
+- **Steps:**
+  1. Paste a Kindle notebook HTML export. The real export format uses `<div class="bookTitle">` for the title and `<div class="authors">` for the author, with no `<h1>`–`<h3>`.
+  2. Import and open Sources.
+- **Expected:** Entries are filed under the book title and author from the export.
+- **Actual:** The real "On Writing: A Memoir of the Craft" export imported 13 entries (including its 2 notes, correctly typed as notes), all under a source named **"Unknown book"** with author "Stephen King". A Middlemarch notebook HTML whose chapter heading is `<h2 class="sectionHeading">Chapter 1</h2>` filed its 3 entries under a source named **"Chapter 1"**, author George Eliot. The entries themselves, with locations and pages, are kept, but they are filed under the wrong book and have to be moved by hand.
+
+### R-04 (still open, KPN-04). Reloading notes while offline still shows the signed-out message
+- **Where:** Notes → Recent; account 1; desktop 1366, phone 390 and 320 px; offline reload with the service worker active.
+- **Steps:** Sign in, open Notes, go offline, reload.
+- **Expected:** Notes already loaded stay readable, or a clear offline message; not a sign-in prompt.
+- **Actual:** Unchanged from the first pass: **"Reading notes stay private to you — Sign in with your CrucibleLab-ID to save quotes, highlights, and reflections. They do not appear in your household library."** with no notes and no notes navigation. The new banner above it does say "Reading notes will load again when you reconnect." The session check `/api/auth/get-session` fails offline, and the app treats that as signed out. Add and Search opened by offline reload show the same sign-in message.
+
+## LOW
+
+### R-03 (new; remaining part of KPN-01). Notebook CSV export starting "Notebook export" becomes one junk entry
+- **Where:** Kindle import; account 1; desktop.
+- **Steps:** Paste the notebook CSV export that begins with the line "Notebook export", then the book title and author, then rows like "Highlight,yellow,Chapter 1 > Page 12,Location 180" (the CSV form of the notebook export used in the first pass). Import.
+- **Expected:** Each highlight and note is added under Middlemarch, or a clear "not recognised" message.
+- **Actual:** Detected as clippings, "imported 1". It created a source **"Notebook export"** with one entry whose text is the whole CSV ("George Eliot / Highlight,yellow,Chapter 1 > Page 12,Location 180 / …"). Table-style CSV with a Title, Author, Highlight, Page header works. Low because this CSV layout is less common than My Clippings and the notebook HTML, and the junk entry can be deleted.
+
+### R-05 (new). Printed discussion sheet puts the citation line alone on a second page
+- **Where:** Book → Discussion → Print; Pride and Prejudice; Letter PDF.
+- **Steps:** Print a discussion sheet with one question and one passage.
+- **Expected:** One page.
+- **Actual:** Page 1 has the sheet; page 2 has only "Pride and Prejudice, Jane Austen, Chapter One, p. iii".
+
+### R-06 (new). Page "abc" is saved and shown as "p. abc"
+- **Where:** Notes → Add → Page; account 2; desktop.
+- **Steps:** Save an entry with Page = `abc`.
+- **Expected:** Rejected with the same message negative pages now get ("Page should be a positive number, a range like 12–14, or roman numerals like iii.").
+- **Actual:** Saved; the card shows "Retest Validate, p. abc".
+
+### R-07 (still open, KPN-06). Short notes addresses open the Library once the service worker is running
+- **Where:** `/compose`, `/search`, `/sources`, `/sources/<id>`, `/compose/<id>`, `/backup`, `/more`, `/tags`, `/billing`, `/favorites`, `/deleted`, `/random`; account 1; desktop.
+- **Steps:** Visit Notes so the service worker takes control, then open one of the short addresses in a new tab.
+- **Expected:** The notes screen, as on a first visit (the server answers 302 to `/app?tab=notes&np=…`).
+- **Actual:** The service worker answers the navigation itself (200, no redirect) and the **Library** ("Books at home.") opens. On a fresh visit without the service worker, the redirect works. In-app links are not affected because they now use the `/app?tab=notes…` address.
+
+### R-08 (still open, KPN-08). Close still throws away an unsaved draft
+- **Where:** Notes → Add; account 1; desktop.
+- **Steps:** Type a passage, click **Close**.
+- **Expected:** A "Discard this entry?" check, or the draft kept.
+- **Actual:** Closes straight to Recent; Back shows an empty form.
+
+### R-09 (still open, KPN-12). Two offline banners, and the lower one is library-only
+- **Where:** Top of Notes when offline; desktop, 390 and 320 px.
+- **Actual:** "Working offline — Reading notes will load again when you reconnect…" and under it "You're offline. Your library on this device is still here. Household sync will resume when you reconnect." The exact duplicate from the first pass is gone, but two notices still stack and the lower one does not mention notes.
+
+### R-10 (still open, KPN-14). A few tap targets are still under 44 px
+- **Where:** Notes cards, book page, Library; 390 and 320 px.
+- **Actual:** Star ★ 41×44; Library filter "All" 79×24; chapter filter chip "1" 33×44; header logo 34×34 on phone. Source links, tags, Backup buttons and the Library search are now 44 px tall.
+
+### R-11 (still open, KPN-20). Empty discussion question still gives no message
+- **Where:** Book → Discussion; account 1; desktop and 390 px.
+- **Steps:** Leave the question empty and click **Add to the sheet**.
+- **Expected:** "Write a question or note first." or a disabled button.
+- **Actual:** Nothing happens and no message appears. The button is enabled.
+
+---
+
+## Kindle import detail (retest)
+
+| Check | Result |
+|---|---|
+| My Clippings, BOM + CRLF | Imports (5 of the main file) |
+| My Clippings, LF, no BOM | Imports, same result |
+| Highlights vs notes vs bookmarks | Highlight → quote, note → note, bookmark skipped and counted |
+| Duplicate inside one paste | Skipped and counted ("1 duplicate") |
+| Same paste imported again | **Duplicates every clipping** (R-01) |
+| Odd characters (curly quotes, em dashes, accents, emoji), ~3,179-character highlight | Kept intact |
+| Page and location | Both kept; location stored as chapter "Loc. 145-147" and shown on the card as "ch. Loc. 145-147" |
+| Malformed block inside a file | Skipped and counted |
+| Malformed paste | "No Kindle highlights or notes were found in that paste." |
+| Empty paste | "Paste or upload Kindle export text." |
+| Notebook HTML (real export, div.bookTitle) | Imports, but under "Unknown book" (R-02) |
+| Notebook HTML (with h2 chapter heading) | Imports, but under "Chapter 1" (R-02) |
+| Notebook CSV ("Notebook export" …) | One junk entry under "Notebook export" (R-03) |
+| Table CSV / table HTML (Title, Author, Highlight, Page) | Imports under the right book and page; re-import across formats duplicates (R-01) |
+| Phone widths 390 / 320 | Same behaviour as desktop |
+
+## Not covered, and why
+
+- **Real phone / tablet hardware:** widths were emulated in headless Chrome.
+- **Real Kindle files from a device:** clippings were written to match the Kindle format; the notebook HTML was a public example of a real export.
+- **Screen reader pass:** checked from the accessibility tree and computed styles only.
+- No visual CAPTCHA appeared.
