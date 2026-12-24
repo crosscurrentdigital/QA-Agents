@@ -490,3 +490,43 @@ Two low issues remain. The discussion sheet still prints on 2 pages, with only t
 - Lending and returning worked; the Returned button clears the loan.
 - Sign-out lands on "Sign in to KindredPages". Device-only mode shows the header "Sign in".
 - No database changes were made in this pass.
+
+
+---
+
+# Fifth retest (after PR #97)
+
+- **Shipped since the fourth retest:** KindredPages PR #95 (Dec 18 household/focus/lending fixes, 10:57 PM MT) and PR #97 "Fix discussion print layout and cross-format Kindle dedupe". PR #97 changes the discussion-sheet print CSS and the Kindle import dedupe key (curly quotes, spacing, and location are normalized across notebook HTML and CSV).
+- **Deploy check:** At 11:16 PM MT and again at 11:31 PM MT the live bundle was `assets/index-DZ9vj61J.js`, and `origin/main` was `c3007c1` (merge of PR #97).
+- **When:** Wednesday, December 23, 2026, about 11:31 PM–11:45 PM America/Denver
+- **Widths:** desktop 1366 px, phone 390 px, narrow phone 320 px. Headless Chrome via Playwright. Print checked as Letter PDF.
+- **Accounts:** the same throwaway accounts 1 and 2 as the fourth retest. No database changes. Renee's account was not touched. The password was not printed.
+- **Fixtures:** the fourth retest's Daniel Deronda notebook HTML and "Notebook export" CSV (`r3-deronda.html`, `r3-deronda.csv`), Middlemarch `notebook.html` / `notebook.csv`, `r4-clippings.txt`, and the real On Writing notebook HTML. Plus two fresh books with the same structure as the Deronda pair (a chapter heading, then a location-only highlight with curly quotes in the HTML and straight quotes in the CSV): "Fifth Round Book A" and "Fifth Round Book C".
+- **Screenshots and PDFs:** `/workspace/kp-notes-test/shots/r5-*.png` and `/workspace/kp-notes-test/retest/r5-*` on the tester's box, not committed. Scripts: `/workspace/qa-scripts/kindredpages/r5-*.mjs` and `rt-import.mjs`.
+
+**Fifth retest counts: Fixed 2, Partly fixed 0, Not fixed 0, Couldn't test 0** (F-01 and F-02). The two extra checks (same-file re-import, "Chapter One" saves) both still pass.
+
+**Still open from the fourth retest:** none.
+
+---
+
+## Fifth retest results
+
+| ID | Item | Status | Evidence (fifth retest) |
+|---|---|---|---|
+| F-01 | Printed discussion sheet runs to 2 pages | **Fixed** | Pride and Prejudice discussion sheet, Letter PDF: **1 page** when printed from desktop, 390 px and 320 px widths. The page holds the title, author, book notes, Chapter One, the question, the passage, the reflection and the citation "Pride and Prejudice, Jane Austen, Chapter One, p. iii". The **Print** button still calls print. |
+| F-02 | Same location-only passage from notebook HTML and CSV kept twice | **Fixed** | **Fresh book, HTML then CSV** (account 1, "Fifth Round Book A"): HTML "imported 3"; CSV "imported 0, skipped 3, 3 already in your notebook". Export shows 3 entries, with the location-only passage once as "“A human life should be well rooted…”", "Chapter 1 · Loc. 640". **Fresh book, CSV then HTML** (account 2, 390 px, "Fifth Round Book C"): CSV "imported 3"; HTML "imported 0 … 3 already in your notebook". Export shows 3 entries, the passage once as "A human life should be well rooted…", "Loc. 641". **Existing Deronda pair:** account 1 CSV after HTML, and account 2 HTML after CSV, both "imported 0, skipped 3, 3 already in your notebook". **Middlemarch:** account 1 HTML "imported 3" (this notebook export wasn't on account 1 before), then CSV "imported 0 … 3 already in your notebook"; account 2 CSV and HTML both "imported 0 … 3 already in your notebook". Felix Holt page-only HTML and CSV on account 2 both "imported 0 … 2 already in your notebook". |
+| Check | Same-file re-import adds nothing | **Still passes** | Deronda HTML again (account 1) and Deronda CSV again (account 2): "imported 0 … 3 already in your notebook". Fifth Round Book A HTML again: "imported 0 … 3 already". Fifth Round Book C CSV again at 320 px: "imported 0 … 3 already". `r4-clippings.txt` again on account 1 (desktop and 390 px) and account 2 (320 px): "imported 0, skipped 4, 3 already in your notebook", 1 bookmark skipped. On Writing HTML again (account 1): "imported 0 … 13 already in your notebook". |
+| Check | "Chapter One" still saves | **Still passes** | Add with Chapter "Chapter One", "Loc. 12" and "Part II: The Fall" saved on desktop and 390 px; export shows chapter "Chapter One" etc. Saving the existing Pride and Prejudice entry (chapter "Chapter One") unchanged worked on desktop and 390 px. |
+
+## Notes
+
+- The duplicate copies created before PR #97 are still stored: Daniel Deronda "Loc. 640" on accounts 1 and 2, and Middlemarch "Loc. 455" on account 2. The fix stops new duplicates; it doesn't merge old ones. Not counted as an open issue.
+- `r4-clippings.txt` on account 2 and the On Writing HTML on account 1 were imported for the first time on those accounts, so they added entries (3 and 13). Re-importing them right after added nothing.
+
+## Regression check (fifth retest)
+
+- Notes screens (Recent, Search, Sources, More, Tags, Favorites, Recently deleted, Backup, Plan, At random) loaded at 1366, 390 and 320 px with no horizontal overflow and no console or page errors.
+- Search "hobbit" found 1 entry. Edit header says "Edit"; edit form width 720 / 330 / 264 px; saving an unchanged edit worked.
+- Library loaded with its 6 books, library search for "pride" found Pride and Prejudice, and the Notes tab returned to Notes → Recent.
+- Plan page still says "free tier includes up to 25 entries and 5 books".
