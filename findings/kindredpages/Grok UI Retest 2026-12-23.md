@@ -530,3 +530,48 @@ Two low issues remain. The discussion sheet still prints on 2 pages, with only t
 - Search "hobbit" found 1 entry. Edit header says "Edit"; edit form width 720 / 330 / 264 px; saving an unchanged edit worked.
 - Library loaded with its 6 books, library search for "pride" found Pride and Prejudice, and the Notes tab returned to Notes → Recent.
 - Plan page still says "free tier includes up to 25 entries and 5 books".
+
+
+---
+
+# Dec 18 leftovers retest (after PR #98)
+
+- **Shipped since the Dec 18 items retest:** KindredPages PR #97 (notes print and Kindle dedupe) and PR #98 "Persist household removal notice and fix Escape focus regressions", merge `d9ffade` at about 11:42 PM MT.
+- **Deploy check:** At 11:42 PM MT the live bundle was `assets/index-Bh_NNN7W.js` (it was `index-DZ9vj61J.js` before), and it contains the new `kindredpages.household-removal-notice.v1` storage key. It was still that bundle at 11:50 PM MT.
+- **When:** Wednesday, December 23, 2026, about 11:42 PM–11:50 PM America/Denver
+- **Widths:** desktop 1366 px, phone 390 px, narrow phone 320 px. Headless Chrome via Playwright.
+- **Accounts:** throwaway account 1 (owner) and account 2 (member) of household `7e09d946-2fc9-48cd-9448-9b1ebc59657e`, 6 shared books. Renee's account was not touched. No database changes.
+- **Screenshots:** `/workspace/kp-notes-test/shots/d19-*.png` on the tester's box, not committed. Scripts: `/workspace/qa-scripts/kindredpages/d19-*.mjs`.
+
+**Retest counts: Fixed 2, Partly fixed 1, Not fixed 0, Couldn't test 1** (D-01 to D-03, plus D-04 out of scope)
+
+**Still open, by severity:** HIGH 0 · MEDIUM 1 · LOW 0 (plus D-04, low, out of scope)
+
+---
+
+## Retest results
+
+| ID | Item | Status | Evidence (after PR #98) |
+|---|---|---|---|
+| D-01 | Removal notice lost on reload; rejoin shows "You're no longer in that household" | **Partly fixed** | **Persistence is fixed.** Account 2's open tab showed "You're no longer in that household. This device now shows your own library." with 0 books about 32 s after removal. The notice stayed after switching to Notes, after a reload on Notes, after going to Library, after a second reload, and in a new tab. It is stored in localStorage (`kindredpages.household-removal-notice.v1`). Dismissing it with × kept it gone after reload and in a new tab. Reloading about 2 s after a second removal (before the open tab noticed) also showed the notice with 0 books, and it stayed for 40 s. **Rejoin is not fixed.** After rejoining by the invite link, account 2 saw "You joined the household library." and, right under it, "You're no longer in that household. This device now shows your own library.", with the 6 household books. This happened on both rejoins tonight: once after the notice had been dismissed, and once while it was still showing. After a reload and on `/app`, the removal notice was still there above the 6 shared books, and it was still stored. See D-01 below. |
+| D-02 | Focus lost after scan confirm and Household close; Escape ignored while Household loads; Lend stays open on Escape | **Fixed** | Desktop: Escape on the Type it in confirm returns focus to "Type it in" (opened by keyboard, by click, and after Tab); Escape on the Barcode confirm returns focus to "Barcode"; the Barcode Cancel button also returns focus to "Barcode". Household closes on Escape while it says "Loading people…" and stays closed; after Escape (while loading or loaded) and after Close, focus is on "Account menu". Escape closes the Lend form and focus returns to "Lend Pride and Prejudice". 390 px and 320 px: same results for Type it in Escape, Barcode Cancel, Lend Escape and Lend Cancel, and Household Escape while loading. Inline Edit still closes on Escape and returns focus to its Edit button (desktop, 390 px, 320 px). Invite family still returns focus to Account menu. |
+| D-03 | "this household" vs "that household" | **Fixed** | Both paths now say "You're no longer in **that** household. This device now shows your own library.": the open tab that notices the removal (sync 403), and the reload soon after removal. "no longer in this household" is no longer in the live bundle. |
+| D-04 | Sign-up email greets "Hi," with no name | **Couldn't test (not in scope)** | Outside the KindredPages repo (Neon Auth leaves the name out). Not retested. |
+
+## Still open (Dec 18 leftovers retest)
+
+## MEDIUM
+
+### D-01 (partly fixed). Rejoining by invite still shows "You're no longer in that household", now kept across reloads
+- **Where:** Invite link `https://kindredpages.app/?join=…`, then Library; removed member account 2 rejoining owner account 1's household; desktop.
+- **Steps:**
+  1. As the owner, remove account 2. Wait until account 2 shows "You're no longer in that household…".
+  2. As account 2, open the household invite link (with the notice still showing, or after dismissing it).
+  3. Reload, or open `/app`.
+- **Expected:** Only "You joined the household library." The removal notice is cleared by the rejoin.
+- **Actual:** "You joined the household library." and "You're no longer in that household. This device now shows your own library." show together, above the 6 household books. After reload and on `/app`, the removal notice stays, because it is now saved in localStorage. Seen twice: once after the earlier notice had been dismissed (so the rejoin created it again), and once while it was still showing. Household confirms account 2 is a member again.
+- **Likely cause (from the code, not a code review):** accepting the invite clears the saved notice, but the household check right after it sees that the stored household id (account 2's own solo household) differs from the joined household, treats that as a removal, and shows and saves the removal notice again.
+
+## End state
+
+- Account 2 is a member of account 1's household again, and both see the 6 shared books. Account 2's Library still shows the leftover "You're no longer in that household…" notice from the rejoin, until it is dismissed.
