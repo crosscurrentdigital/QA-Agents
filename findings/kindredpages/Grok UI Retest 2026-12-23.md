@@ -408,3 +408,85 @@ Two low issues remain. The discussion sheet still prints on 2 pages, with only t
 - Library loaded with its 3 books, library search for "pride" found Pride and Prejudice, and the Notes tab returned to Notes → Recent.
 - S-02 still fixed: on desktop and 390 px, account 1's draft survived Close and reload, was removed on sign-out, and account 2's Add opened empty.
 - Plan page still says "free tier includes up to 25 entries and 5 books".
+
+
+---
+
+# Dec 18 items retest (after PR #95)
+
+- **App:** https://kindredpages.app (production), app at `/app`
+- **Tester:** Grok Bot (Kindred Pages UI/UX) for Claton Butcher
+- **Retests:** the still-open and new items in `findings/kindredpages/Grok UI Retest 2026-12-18.md` (R-01 to R-04, N-01 to N-08)
+- **When:** Wednesday, December 23, 2026, about 11:08 PM–11:30 PM America/Denver
+- **Shipped since Dec 18:** #73 (Dec 21) and #74 (wipe only on a confirmed membership 403), then #95 (merged 10:57 PM MT Dec 23: stale library restore after a household change, keeping the household-change notice, Escape/focus, lending names). While this retest ran, #97 (discussion print and cross-format Kindle dedupe) also went live. It changes only notes files, and the live bundle went from `index-a3hZ51Lh.js` to `index-DZ9vj61J.js`. The library and account screens tested here are the same in both.
+- **Accounts:** throwaway `k1h0f3sx+kindredpages1-2026-12-23@mail.grokbot.com` (owner of household `7e09d946-2fc9-48cd-9448-9b1ebc59657e`) and `k1h0f3sx+kindredpages2-2026-12-23@mail.grokbot.com` (member). Renee's account was not used.
+- **Viewports:** desktop 1366 × 900, 375 × 812, 390 × 844 and 320 × 700, in headless Chrome. No physical phone.
+- **Household state:** account 2 was removed by the owner three times and rejoined by the same invite link three times. At the end it is a member again, and both accounts see the 6 shared books.
+
+**Retest counts: Fixed 10, Partly fixed 2, Not fixed 0, Couldn't test 0** (12 items)
+
+**Still open plus new, by severity:** HIGH 0 · MEDIUM 1 · LOW 3 (4 total)
+
+---
+
+## Retest results
+
+| ID | Finding (Dec 18) | Status | Evidence (Dec 23) |
+|---|---|---|---|
+| R-01 | Removed member keeps the household's books, with no notice | **Partly fixed** | Books are cleared and the notice appears every time. If the removed member reloads soon after removal, "You're no longer in that household. This device now shows your own library." shows with 0 books and stays through later checks. If the member's open tab notices first (about 30–35 s, sync 403), it shows "You're no longer in this household…" with 0 books, and the notice stays while switching to Notes. But a reload or a new tab after that no longer shows it. See D-01. |
+| R-02 | No offline notice | **Fixed** | Going offline on desktop, 390 px and 320 px shows "Working offline. Your library and on-device catalog are still available." and "You're offline. Your library on this device is still here. Household sync will resume when you reconnect." No Sign in prompt. Both notices clear when back online. |
+| R-03 | Two verification emails; first greets "Hi," | **Fixed** | Checked earlier tonight: three fresh sign-ups each got exactly one verification email. The double email came from Kindred Pages asking for a second code after sign-up, which #73 removed. Still open, low: the one email greets "Hi," with no name, because Neon Auth leaves the name out. See D-04. |
+| R-04 | "sorcerer's" lowercase | **Fixed** | Barcode image 9780439708180: the confirm screen and title field read "Harry Potter and the Sorcerer's Stone", the toast read "“Harry Potter and the Sorcerer's Stone” added to your library.", and the list shows "HARRY POTTER AND THE SORCERER'S STONE" on desktop and 375 px. |
+| N-01 | Create-account errors overlap the next label | **Fixed** | Blank submit and "not-an-email" / "abc" on desktop, 390 px and 320 px: each error sits under its own field, above the next label, with no overlap (for example "Enter your name." ends at y=650 and EMAIL starts at y=660 on desktop). Sign-in errors are also clear. |
+| N-02 | Escape doesn't close the inline editor; focus lost after Escape | **Partly fixed** | Escape now closes the inline Edit form and returns focus to that book's Edit button (keyboard- and mouse-opened). Invite family: Escape closes it and focus returns to Account menu. Still open: after Escape on the scan confirm form (Type it in, or Barcode; keyboard or mouse), focus goes to BODY, and Cancel does the same. Household: Escape does nothing while it says "Loading people…", and after Escape or Close, focus goes to BODY. The inline Lend form does not close on Escape. See D-02. |
+| N-03 | Lending lowercases the borrower's first letter | **Fixed** | Lend to "Émile Zoë ☺️": toast "“Harry Potter and the Sorcerer's Stone” is out with Émile Zoë ☺️. Due Jan 13." and row "Out with Émile Zoë ☺️ · Due Jan 13". Names typed in lowercase stay as typed ("mcdonald jones", "o'brien", "émile lower" at 390 px). Returned after each lend. |
+| N-04 | Barcode picker cancel shows an offline-sounding message | **Fixed** | Cancelling the Barcode picker on desktop and 390 px shows no message, and nothing mentions offline. |
+| N-05 | Toast stays after sign-out | **Fixed** | Added a book ("“… ” added to your library."), signed out, then chose "Use this device without an account": the toast was gone on the sign-in screen and in device-only mode, on desktop and 390 px. |
+| N-06 | "Wrong book?" about 40 px tall | **Fixed** | Shelf review of `demo-shelf.jpg` (18 books): all 18 "Wrong book?" controls are 89 × 44 px at 375 px and at 320 px. No horizontal scrolling. |
+| N-07 | Sign-up and code submit buttons unnamed | **Fixed** | Accessibility tree: sign-in submit is "Sign in" and create-account submit is "Create account" (desktop, 390 px, 320 px). The live bundle gives the code screen's button aria-label "Verify email" (or "Checking verification code" while busy). The code screen itself was not opened, to avoid another sign-up. |
+| N-08 | Each "Invite family" makes a new link | **Fixed** | Four opens of Invite family (including after reload and at 375 px) all showed the same link, "It works until Dec 30, 11:11 PM." No confirm is needed because no new link is made. Account 2 rejoined with that link after being removed. Opening Household still sends POST `/api/household/invite`, but the link did not change. |
+
+## Still open and new issues (Dec 18 items retest)
+
+## MEDIUM
+
+### D-01 (R-01, partly fixed). Removal notice disappears on reload, and rejoining shows "You're no longer in that household"
+- **Where:** Library, `https://kindredpages.app/app`; owner account 1 and member account 2; household `7e09d946-2fc9-48cd-9448-9b1ebc59657e`; desktop.
+- **Steps:**
+  1. With account 2's Library open, have the owner remove account 2 (Account menu → Household → Remove → "Remove Grok Tester Two").
+  2. Leave account 2's tab open until "You're no longer in this household. This device now shows your own library." appears (about 30–35 s). Then reload, or open `/app` in a new tab.
+  3. As account 2, open the household invite link to rejoin.
+- **Expected:** The removed person is told they were removed, and the notice stays until they dismiss it, including after a reload. Rejoining shows only "You joined the household library."
+- **Actual:**
+  - After step 2, the reload and the new tab show 0 books but no notice. The notice is only kept in page memory. By contrast, if account 2 reloads within a few seconds of removal, before its open tab notices, the "that household" notice shows and stays.
+  - On rejoin, the page shows "You joined the household library." and, right under it, "You're no longer in that household. This device now shows your own library.", while the 6 household books load. Seen on all three rejoins tonight. After the first rejoin, a reload still showed "You're no longer in that household…" above the shared books; after later rejoins, navigating to `/app` cleared it.
+  - The books themselves are fixed: after every removal, account 2's device dropped to 0 books and stayed at 0 through two reloads and 30 s waits. Household then lists account 2 as "Owner · You" of its own household.
+
+## LOW
+
+### D-02 (N-02, partly fixed). Focus still lost after the scan confirm form and Household dialog close; Escape ignored while Household loads
+- **Where:** Scan → Type it in and Scan → Barcode confirm form; Account menu → Household; Library → Lend; account 1; desktop.
+- **Steps:**
+  1. Open Scan → Type it in (keyboard or click) and press Escape. Repeat with a Barcode confirm, and with the Cancel button.
+  2. Open Account menu → Household and press Escape while it says "Loading people…". After it loads, press Escape or click Close.
+  3. Open a book's Lend form and press Escape.
+- **Expected:** Escape closes the open form or dialog, and focus returns to the control that opened it.
+- **Actual:** The confirm form closes on Escape, but focus goes to BODY (also after Cancel). Household ignores Escape while loading. After Household closes, focus goes to BODY, both with Escape and with Close. The inline Lend form stays open on Escape. Fixed parts: the inline Edit form closes on Escape and focus returns to its Edit button; Invite family closes on Escape and focus returns to Account menu.
+
+### D-03 (new, minor). Household and removal wording differs: "this household" vs "that household"
+- **Where:** Removed member's Library; account 2.
+- **Actual:** When the open tab notices the removal, the notice says "You're no longer in **this** household." When the member reloads and the app finds the household changed, it says "You're no longer in **that** household." Same event, two wordings.
+
+### D-04 (R-03 leftover). The sign-up verification email greets "Hi," with no name
+- **Where:** Crucible Lab Accounts verification email.
+- **Expected:** The email greets the name entered at sign-up.
+- **Actual:** One email now arrives, but it greets "Hi," with no name, because Neon Auth leaves the name out of that message. This is outside the KindredPages repo.
+
+## Regression check (Dec 18 items retest)
+
+- Library, Scan, Household, Invite family and the signed-out sign-in / create-account screens loaded at desktop, 375/390 and 320 px with no horizontal scrolling.
+- Household invite, join and owner removal all worked. After removal the owner's toast says "Removed from the household. Their books stay in the library." and the owner's books stay.
+- Shelf photo read 18 books after "Allow and read".
+- Lending and returning worked; the Returned button clears the loan.
+- Sign-out lands on "Sign in to KindredPages". Device-only mode shows the header "Sign in".
+- No database changes were made in this pass.
