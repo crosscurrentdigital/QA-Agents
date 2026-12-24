@@ -575,3 +575,32 @@ Two low issues remain. The discussion sheet still prints on 2 pages, with only t
 ## End state
 
 - Account 2 is a member of account 1's household again, and both see the 6 shared books. Account 2's Library still shows the leftover "You're no longer in that household…" notice from the rejoin, until it is dismissed.
+
+
+---
+
+# Rejoin retest (after PR #99)
+
+- **Shipped since the Dec 18 leftovers retest:** KindredPages PR #99 "fix: do not show removal notice when rejoining via invite", merge `c657ca3` at about 11:59 PM MT.
+- **Deploy check:** At 12:00:30 AM MT the live bundle was still `assets/index-Bh_NNN7W.js`. At 12:00:53 AM MT it was `assets/index-5v1zIJ8U.js`, and it was still that at 12:08 AM MT.
+- **When:** Thursday, December 24, 2026, about 12:01 AM–12:08 AM America/Denver
+- **Widths:** desktop 1366 px, phone 390 px (plus 320 px for the focus checks). Headless Chrome via Playwright.
+- **Accounts:** throwaway account 1 (owner) and account 2 (member) of household `7e09d946-2fc9-48cd-9448-9b1ebc59657e`, 6 shared books. Renee's account was not touched. No database changes.
+- **Screenshots:** `/workspace/kp-notes-test/shots/d20-*.png` on the tester's box, not committed. Script: `/workspace/qa-scripts/kindredpages/d20-cycle.mjs`.
+
+**Retest counts: Fixed 2, Partly fixed 0, Not fixed 0, Couldn't test 0** (D-01 rejoin, and the D-02 focus/Escape check)
+
+**Still open:** none from the Dec 18 leftovers, apart from D-04 (sign-up email greets "Hi," with no name), which is out of scope.
+
+---
+
+## Retest results
+
+| ID | Item | Status | Evidence (after PR #99) |
+|---|---|---|---|
+| D-01 | Rejoining by invite showed "You're no longer in that household" next to "You joined the household library" | **Fixed** | First, account 2's leftover notice from the last retest was dismissed. Then three remove-and-rejoin cycles. **Cycle 1 (desktop):** open tab showed the removal notice with 0 books about 32 s after removal; it stayed after reload and in a new tab. Rejoin showed only "You joined the household library." with the 6 books, no removal notice, and the saved notice key was empty. No removal notice after reload, on `/app`, or in a new tab. **Cycle 2 (desktop, reload about 2 s after removal):** removal notice with 0 books, also in a new tab. Rejoin showed only "You joined the household library."; none after reload, on `/app`, or in a new tab. **Cycle 3 (390 px):** same as cycle 1, all passed. Household showed account 2 as "Member · You" after each rejoin. |
+| D-02 | Focus and Escape | **Still fixed** | Desktop: Escape on the Type it in confirm (keyboard, click, after Tab) returns focus to "Type it in"; Escape or Cancel on the Barcode confirm returns focus to "Barcode"; Type it in Cancel returns focus to "Type it in". Household closes on Escape while loading and stays closed; focus returns to "Account menu" after Escape and after Close. Escape closes the Lend form and focus returns to "Lend Pride and Prejudice". Inline Edit closes on Escape and returns focus to its Edit button. Invite family returns focus to Account menu. 390 px and 320 px: same results for inline Edit, Lend Escape and Cancel, Type it in Escape, Barcode Cancel, and Household Escape while loading. |
+
+## End state
+
+- Account 2 is a member of account 1's household again. Both see the 6 shared books, and neither shows a removal notice.
