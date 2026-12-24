@@ -338,3 +338,73 @@ Of the five items: drafts no longer leak to the next account after sign-out, and
 - Short addresses `/sources` and `/compose` still reach the notes screens with the service worker active.
 - Library loaded with its 3 books, library search for "pride" found Pride and Prejudice, and the Notes tab returned to Notes → Recent.
 - Plan page now says "free tier includes up to 25 entries and 5 books", matching the Pricing page after PR #89; checkout buttons are now shown.
+
+
+---
+
+# Fourth retest (after PR #92)
+
+- **Shipped since the third retest:** KindredPages PR #92 "Fix T-01: restore chapter labels; Kindle import, discard draft, print", merge `70d5d1d` at 10:47 PM MT. PR #93 (pricing JSON-LD, 10:47 PM MT) landed right after and changed only marketing pages.
+- **Deploy check:** At 10:47:50 PM MT the live bundle was still `assets/index-qxqKoyXQ.js`. At 10:48:01 PM MT it was `assets/index-DtdB2BJb.js`, which contains the new "could not be saved" import text, and it was still that at 10:48:53 PM MT.
+- **When:** Wednesday, December 23, 2026, about 10:48 PM–11:05 PM America/Denver
+- **Widths:** desktop 1366 px, phone 390 px, narrow phone 320 px. Headless Chrome via Playwright.
+- **Accounts:** the same throwaway accounts 1 and 2. No database changes. Renee's account was not touched. The password was not printed.
+- **Screenshots:** `/workspace/kp-notes-test/shots/r4-*.png` and `/workspace/kp-notes-test/retest/r4-*` on the tester's box, not committed. Scripts: `/workspace/qa-scripts/kindredpages/r4-*.mjs`.
+
+**Fourth retest counts: Fixed 5, Partly fixed 1, Not fixed 2, Couldn't test 0** (8 checks: T-01 to T-04 plus the open parts of S-01, S-04, S-05 and S-03; S-03 and T-03 are the same print issue, counted twice)
+
+**Still open plus new, by severity:** HIGH 0 · MEDIUM 0 · LOW 2 (2 total)
+
+## Summary
+
+The regression from PR #91 is fixed. Fresh My Clippings pastes with locations, fresh notebook HTML and "Notebook export" CSV exports with locations and chapters all import again, chapter names such as "Chapter One" save on Add, and an existing entry with "Chapter One" can be saved. Re-importing the same file again adds nothing. **Discard draft** now clears the stored draft at all three widths, and drafts still don't leak between accounts.
+
+Two low issues remain. The discussion sheet still prints on 2 pages, with only the citation line on page 2. And the same passage imported from the notebook HTML and from the notebook CSV can still be kept twice when the passage sits under a chapter heading but its own line gives only a location, because the HTML version keeps the chapter and its curly quotes while the CSV version doesn't.
+
+## Fourth retest results
+
+| ID | Item | Status | Evidence (fourth retest) |
+|---|---|---|---|
+| T-01 | Kindle imports and chapter names rejected by the page check | **Fixed** | Fresh My Clippings (BOM + CRLF, locations, pages, a note, a bookmark) on account 1: "Kindle: imported 3, skipped 1, 1 bookmark skipped." Locations kept ("Loc. 180-182", "Loc. 183", "Loc. 900-903"). Fresh Daniel Deronda notebook HTML with locations and chapters on account 1: "imported 3", filed under "Daniel Deronda" / George Eliot with "Chapter 1 · Loc. 120". Fresh Deronda "Notebook export" CSV on account 2: "imported 3", pages "7", quotes removed. Silas Marner clippings imported 2 on account 1. Add with Chapter "Chapter One", "Loc. 12" and "Part II: The Fall" saved on desktop and 390 px. Saving the existing Pride and Prejudice entry (chapter "Chapter One") unchanged worked on desktop and 390 px. |
+| T-02 | "Discard draft" does not discard the draft | **Fixed** | Desktop and 390 px (account 1), 320 px (account 2): draft restored after Close and reload; **Discard draft** removed the stored draft (0 draft keys), and reopening or reloading Add showed an empty form. Same when typing and pressing Discard draft without closing, and when activating it with Enter. |
+| T-03 | Printed discussion sheet runs to 2 pages | **Not fixed** | Letter PDF of the Pride and Prejudice discussion sheet: **2 pages**. Page 2 holds only "Pride and Prejudice, Jane Austen, Chapter One, p. iii". See F-01. |
+| T-04 | Realistic "Notebook export" CSV rows don't import | **Fixed** | Deronda "Notebook export" CSV with "Chapter 1 > Page 7,Location 120" rows imported 3 on account 2, under Daniel Deronda, with page "7" and no surrounding quotes. A table CSV with Book Title, Author, Annotation, Page, Location, Chapter columns imported 2 with "Chapter 1 · Loc. 120" and "Chapter 2 · Loc. 130". |
+| S-01 (open part) | Notebook re-import dedupe | **Partly fixed** | Same-file re-imports add nothing: clippings at 390 px "imported 0 … 3 already in your notebook"; Deronda HTML at 390 px "imported 0 … 3 already in your notebook"; Deronda CSV at 390 px and 320 px "imported 0 … 3 already in your notebook"; Middlemarch HTML "3 already in your notebook"; On Writing HTML "13 already in your notebook". **Cross-format:** Deronda CSV after its HTML (account 1), and Deronda HTML after its CSV (account 2), each said "imported 1, skipped 2, 2 already in your notebook" and added the "A human life should be well rooted…" passage a second time. Middlemarch CSV on account 2 likewise added its "Loc. 455" passage again ("imported 1"). See F-02. |
+| S-04 (open part) | CSV pages "12,L", quote marks, CSV/HTML cross-dedupe | **Fixed** | New CSV imports store page "7" (not "12,L") and strip the surrounding straight quotes. Cross-format dedupe works for rows whose heading names the chapter; the remaining mismatch is F-02. Old "12,L" entries from before the fix are still on account 2. |
+| S-05 (open part) | Discard draft / clearing a draft | **Fixed** | Discard draft clears the draft (see T-02). Emptying every field and clicking Close still clears the draft at all three widths. |
+| S-03 (open part) | Discussion sheet one page | **Not fixed** | Same as T-03: 2 pages. |
+
+## Page validation and rejected rows
+
+- Page on Add (account 2): "12a", "12,L", "abc", "-5", "0" and "-iii" refused with "Page should be a positive number, a range like 12–14, or roman numerals like iii." 12, 12-14, iii and xiv save.
+- Skipped-row reasons: the import response now carries `rejected` and `rejectedReason`, and the page shows "N could not be saved (reason)". I couldn't make a row get rejected through the UI: a table CSV row with Page "abc" was imported with the page dropped instead of rejected. So the reason message itself wasn't seen on screen. Malformed paste still says "No Kindle highlights or notes were found in that paste."
+
+## Still open and new issues (fourth retest)
+
+## LOW
+
+### F-01 (still open, T-03 / S-03). Printed discussion sheet still runs to 2 pages
+- **Where:** Book → Discussion → Print; Pride and Prejudice; Letter PDF.
+- **Steps:** Open the discussion sheet and click **Print** (or print to PDF).
+- **Expected:** One page.
+- **Actual:** 2 pages. Page 1 has the title, author, book notes, Chapter One, the question and the passage. Page 2 has only the citation "Pride and Prejudice, Jane Austen, Chapter One, p. iii". In print layout the sheet content ends about 480 px down, but the notes container keeps a minimum height of about 944 px and the page shell about 1,038 px, which runs past one printed page.
+
+### F-02 (new). Same passage from notebook HTML and notebook CSV kept twice when its line gives only a location
+- **Where:** Notes → More → Backup and import → Kindle import; accounts 1 and 2; desktop.
+- **Steps:**
+  1. Import a notebook HTML export that has a chapter heading (for example "Chapter 1") followed later by a highlight whose own line is just "Highlight(blue) - Location 640", with curly quotes around the passage.
+  2. Import the same book's "Notebook export" CSV, where that row reads "Highlight,blue,,Location 640".
+  3. Or do it in the other order.
+- **Expected:** The second import recognises the passage as already saved.
+- **Actual:** The HTML version is saved as "“A human life should be well rooted in some spot of a native land.”" with chapter "Chapter 1 · Loc. 640". The CSV version is saved as "A human life should be well rooted in some spot of a native land." with chapter "Loc. 640". Because the text and chapter differ, the second import said "imported 1, skipped 2, 2 already in your notebook" and added a copy. Seen in both orders (account 1 HTML then CSV; account 2 CSV then HTML), and with the Middlemarch CSV on account 2. Rows whose own line names the chapter ("Chapter 1 > Page 7 · Location 120") match across formats.
+
+## Regression check (fourth retest)
+
+- Notes screens loaded at 1366, 390 and 320 px with no horizontal overflow and no console or page errors.
+- Search "hobbit" found 1 entry. Edit header says "Edit"; edit form width 720 / 330 / 264 px; saving an edit worked.
+- Offline reload while signed in shows "You are offline — Your reading notes will load again when you reconnect…" on desktop, 390 and 320 px (one 320 px try hit a browser network error page and passed on retry). Offline save still says "You are offline. This entry was not saved, but your text is still here."
+- Empty discussion question still says "Write a question or note first."
+- Short addresses `/sources` and `/compose` still reach the notes screens with the service worker active.
+- Library loaded with its 3 books, library search for "pride" found Pride and Prejudice, and the Notes tab returned to Notes → Recent.
+- S-02 still fixed: on desktop and 390 px, account 1's draft survived Close and reload, was removed on sign-out, and account 2's Add opened empty.
+- Plan page still says "free tier includes up to 25 entries and 5 books".
