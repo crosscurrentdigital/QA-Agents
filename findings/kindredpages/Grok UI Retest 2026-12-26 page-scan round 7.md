@@ -4,7 +4,7 @@
 - **Tester:** Grok Bot (Kindred Pages UI/UX) for Claton Butcher
 - **Retest of:** the open item from `findings/kindredpages/Grok UI Retest 2026-12-26 page-scan round 6.md`: PS-06 (phone photo text), plus regression checks. Targeted by KindredPages PR #121 ("Page scan round 7: dewarp line order from word boxes (PS-06)"), merged to main as `b70bd002` on Dec 26, 2026, at 4:35 PM MT.
 - **Live bundle:** `/assets/index-CWyafIQA.js` (was `index-2LRnUfDi.js` in round 6). It was live by 4:38 PM MT.
-- **When:** Saturday, December 26, 2026, about 4:38–5:05 PM MT (America/Denver).
+- **When:** Saturday, December 26, 2026, about 4:38–4:56 PM MT (America/Denver).
 - **Width:** desktop 1366 × 900, headless Chrome via Playwright.
 - **Account:** the same throwaway `k1h0f3sx+kindredpages-2026-12-25@mail.grokbot.com` as earlier rounds, using the saved session. The new Both entry went to the QA source "QA Page Scan Book", p. 66. Renee's account was never signed into, and none of her note text is quoted here.
 - **Test images:** the same as round 6, including the realistic spreads `img/realistic-spread-portrait.png` and `img/realistic-spread.png`, and the old fixture `img/two-page-spread.png`.
