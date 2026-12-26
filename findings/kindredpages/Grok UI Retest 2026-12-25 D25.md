@@ -10,7 +10,9 @@
 - **Screenshots:** `/workspace/kp-notes-test/d25/retest-d25/` on the tester's box. Scripts: `/workspace/qa-scripts/kindredpages/d25rt-*.mjs`.
 - **Changes:** none to app code or the database. The tag check left an unsaved draft "QA D25 retest comma tags" on the Add screen, because the future-date check stopped the save.
 
-**Results: Fixed 6 · Partly fixed 1 · Not fixed 0 · Couldn't test 0**
+**Results after PR #104: Fixed 6 · Partly fixed 1 · Not fixed 0 · Couldn't test 0**
+
+**Follow-up after PR #108 (see end of file): D25-02 is now Fixed. All 7 are Fixed.**
 
 | ID | Issue | Result |
 |---|---|---|
@@ -70,4 +72,32 @@
 
 ## Still open, prioritized
 
-1. **D25-02 (partly fixed):** offline, a book's page opened from Sources says "That source could not be opened." Notes themselves and the Sources list now work offline.
+1. **D25-02 (partly fixed):** offline, a book's page opened from Sources says "That source could not be opened." Notes themselves and the Sources list now work offline. **Resolved by PR #108; see the follow-up below.**
+
+---
+
+## Follow-up: D25-02 after KindredPages PR #108 — Fixed
+
+- **Fix:** KindredPages PR #108 ("Load source detail offline from on-device notebook cache"), merged to main as `df727ede` at 6:08 PM MT.
+- **Live bundle:** `/assets/index-DfmXstEQ.js` (previously `index-CL_Dkn7x.js`, and `index-CvgCLUvu.js` while #107 was live). The "Live update" workflow for `df727ede` completed successfully at 6:10 PM MT, and CI completed successfully at 6:11 PM MT.
+- **When:** Friday, December 25, 2026, about 6:12 PM America/Denver
+- **Account:** the same throwaway, `k1h0f3sx+kindredpages-2026-12-25@mail.grokbot.com`.
+- **Widths:** desktop 1366 × 900 and 390 × 844.
+- **Screenshots:** `/workspace/kp-notes-test/d25/retest-d25-108/`. Script: `/workspace/qa-scripts/kindredpages/d25rt-src-offline.mjs`.
+- **Changes:** none to app code or the database.
+
+**Steps:** open Notes online and let it load, and open Sources once online; go offline; open a note from Recent; open the Sources list; open single books from Sources (QA Page Scan Book, Middlemarch, Pride and Prejudice); then reload Notes, Sources and a book page while still offline.
+
+**Result: Fixed.** At both desktop and 390 px:
+- **Notes:** Recent lists all 40 entries offline with the single banner "You are offline. Showing saved reading notes from this device (read-only). Changes sync when you reconnect." A sourced note (QA Page Scan Book, p. 41) opens with its source, words, page and date, both without reloading and after an offline reload.
+- **Sources list:** loads offline with all 15 books, both without reloading and after an offline reload.
+- **Single source:** each book opened from Sources offline shows its title, author and notes. QA Page Scan Book listed 8 entries, Middlemarch 3 and Pride and Prejudice 1. "That source could not be opened." did not appear. Reloading a book page while offline (Pride and Prejudice, and QA Page Scan Book by direct address) also showed the book and its notes.
+- No page errors.
+
+**Screens:** `sources-offline-spa-w390.png`, `source-QAPageScanBook-offline-spa-w390.png`, `source-Middlemarch-offline-spa-desktop.png`, `source-offline-reload-w390.png`, `note-offline-spa-desktop.png`.
+
+**Side note, not part of D25-02:** on the QA Page Scan Book page, the saved page photos still show as broken images ("Marked-up page from this note"), the page-scan issue PS-01.
+
+## Still open after PR #108
+
+None of D25-01 to D25-07.
