@@ -10,7 +10,7 @@
 - **Screenshots and logs:** `/workspace/kp-notes-test/pagescan/rt26/` on the tester's box, not committed. Before/after pairs: `pair-<type>.jpg` in the same folder. Scripts: `/workspace/qa-scripts/kindredpages/rt26-*.mjs`.
 - **Changes:** none to app code or the database.
 
-**Results after PR #110: Fixed 6 · Partly fixed 0 · Not fixed 3 · Couldn't test 0. New issues: 2 (both low).**
+**Results after PR #110: Fixed 7 · Partly fixed 0 · Not fixed 2 · Couldn't test 0. New issues: 2 (both low).**
 
 | ID | Severity | Issue | Result |
 |---|---|---|---|
