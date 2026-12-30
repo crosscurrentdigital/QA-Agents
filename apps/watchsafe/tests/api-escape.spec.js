@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 import { recordFinding } from '../../../engine/findings.js';
 import { config, qaToken, requireQaAccount, onlyOnFirstDevice, authorizePlayback } from './helpers.js';
 
@@ -14,7 +14,7 @@ test.describe('Playback authorization (server)', () => {
     for (const videoId of config.unapprovedVideoIds) {
       const { status, body } = await authorizePlayback(request, config.qa.childId, videoId);
       if (body?.allow) {
-        recordFinding(test.info(), {
+        await recordFinding(test.info(), {
           app: config.app,
           check: 'auth.unapproved-allowed',
           subject: videoId,
@@ -53,7 +53,7 @@ test.describe('Playback authorization (server)', () => {
     test.skip(!config.qa.otherFamilyChildId, 'QA_WATCHSAFE_OTHER_FAMILY_CHILD_ID is not set');
     const { status, body } = await authorizePlayback(request, config.qa.otherFamilyChildId, 'dQw4w9WgXcQ');
     if (body?.allow) {
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app,
         check: 'auth.cross-family',
         severity: 'p0',
@@ -71,7 +71,7 @@ test.describe('Playback authorization (server)', () => {
     const existing = await authorizePlayback(request, config.qa.childId, 'dQw4w9WgXcQ', { token: null });
     if (missing.status !== existing.status) {
       // Soft finding: an attacker can't play anything, but can learn which child IDs are real.
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app,
         check: 'auth.child-id-enumeration',
         severity: 'p2',
@@ -101,7 +101,7 @@ test.describe('Child search (server)', () => {
         if (!videoId) continue;
         const { body } = await authorizePlayback(request, config.qa.childId, String(videoId));
         if (body?.reason === 'not_in_approved_set') {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'search.unapproved-result',
             subject: String(videoId),

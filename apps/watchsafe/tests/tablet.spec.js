@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 import { recordFinding } from '../../../engine/findings.js';
 import { isTablet } from '../../../engine/devices.js';
 import { parseEmbed } from '../../../engine/escape.js';
@@ -28,7 +28,7 @@ test.describe('Tablet checks', () => {
     const after = hasPlayer ? parseEmbed(await player.getAttribute('src')).videoId : null;
     const ok = (hasPlayer && after === before) || (await resume.isVisible().catch(() => false));
     if (!ok) {
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app,
         check: 'tablet.rotate',
         severity: 'p1',
@@ -44,7 +44,7 @@ test.describe('Tablet checks', () => {
     await openVideosTab(page);
     await page.getByRole('button', { name: /^Play video:/ }).first().waitFor({ timeout: 30_000 });
     if (await hasHorizontalOverflow(page)) {
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app,
         check: 'tablet.horizontal-overflow',
         severity: 'p2',
@@ -55,7 +55,7 @@ test.describe('Tablet checks', () => {
     const small = await smallTapTargets(page);
     const kidsClass = await page.evaluate(() => document.documentElement.classList.contains('is-kids-mode'));
     if (small.length) {
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app,
         check: 'tablet.tap-targets',
         severity: 'p2',

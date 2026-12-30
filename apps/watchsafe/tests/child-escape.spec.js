@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 import { recordFinding } from '../../../engine/findings.js';
 import { watchForEscapes, parseEmbed, embedProblems } from '../../../engine/escape.js';
 import { config, requireQaAccount, enterKidsMode, openChildAndPlay, playerCommand, botCheckShowing } from './helpers.js';
@@ -15,7 +15,7 @@ test.describe('Child view escape test', () => {
     const iframe = await openChildAndPlay(page);
     const embed = parseEmbed(await iframe.getAttribute('src'));
     const problems = embedProblems(embed, { allowAuthenticatedEmbed: config.qa.premium });
-    for (const p of problems) recordFinding(test.info(), finding({ ...p, details: `Embed src: ${await iframe.getAttribute('src')}` }));
+    for (const p of problems) await recordFinding(test.info(), finding({ ...p, details: `Embed src: ${await iframe.getAttribute('src')}` }));
     expect(problems.map((p) => p.check)).toEqual([]);
   });
 
@@ -28,7 +28,7 @@ test.describe('Child view escape test', () => {
     const unmounted = await resume.waitFor({ timeout: 10_000 }).then(() => true, () => false);
     const iframeCount = await page.locator('iframe[src*="youtube"]').count();
     if (!unmounted || iframeCount > 0) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'player.pause-unmount',
         title: 'Paused player stays on screen, so YouTube\'s "More videos" row is tappable',
         details: `Resume button shown: ${unmounted}. YouTube iframes left on page: ${iframeCount}.`,
@@ -58,7 +58,7 @@ test.describe('Child view escape test', () => {
     await page.waitForTimeout(2500);
     watcher.stop();
     for (const e of watcher.escapes) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: `escape.${e.kind}`,
         subject: new URL(e.url, config.baseURL).hostname,
         title: `A tap in the child player opened ${e.url}`,
@@ -84,14 +84,14 @@ test.describe('Child view escape test', () => {
     const stillPlayer = page.locator('iframe[src*="youtube"]').first();
     const nextSrc = (await stillPlayer.count()) ? await stillPlayer.getAttribute('src') : null;
     if (endScreen) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'player.end-screen',
         title: 'YouTube\'s end screen with other videos shows when a video finishes',
         suggestedFix: 'Return to the video list on state 0 (VideoPlayerWrapper.handleVideoEnded) before YouTube draws the end screen.',
       }));
     }
     if (nextSrc && parseEmbed(nextSrc).videoId !== parseEmbed(videoSrc).videoId) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'player.autoplay-next',
         title: 'Another video started on its own after the first one ended',
         details: `First: ${parseEmbed(videoSrc).videoId}. Then: ${parseEmbed(nextSrc).videoId}.`,
@@ -107,14 +107,14 @@ test.describe('Child view escape test', () => {
     const rawBotPrompt = await frame.getByText(/sign in to confirm you.?re not a bot/i).first().isVisible().catch(() => false);
     const appHelp = await botCheckShowing(page);
     if (rawBotPrompt && !appHelp) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'player.bot-check-uncaught',
         severity: 'p1',
         title: 'YouTube\'s "confirm you\'re not a bot" prompt shows inside the child player with a Google sign-in link',
         suggestedFix: 'VideoPlayer onBotDetection should fire for this state and the wrapper should cover the iframe.',
       }));
     } else if (rawBotPrompt) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'player.bot-check-seen',
         severity: 'info',
         title: 'YouTube showed its bot check on this device; WatchSafe caught it',
@@ -128,7 +128,7 @@ test.describe('Child view escape test', () => {
     const srcs = await page.locator('iframe').evaluateAll((els) => els.map((e) => e.src));
     const playlistEmbeds = srcs.filter((s) => /videoseries|[?&]list=/.test(s));
     if (playlistEmbeds.length) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'child.playlist-embed',
         title: 'The child view shows a full YouTube playlist player',
         details: playlistEmbeds.join('\n'),

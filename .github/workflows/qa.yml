@@ -57,7 +57,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        app: [watchsafe, bundle, keepsakevault, scriptloop, rainbowscript, organizeme, waysteward, bizpilot]
+        app: [watchsafe, bundle, keepsakevault, scriptloop, rainbowscript, organizeme, waysteward, bizpilot, logicolor, craftsuite, columnwell, kindredpages, prayertracker, dfe]
     env:
       QA_APP: ${{ matrix.app }}
       QA_DEVICES: ${{ inputs.devices }}
@@ -75,11 +75,25 @@ jobs:
       # One QA account on the shared CrucibleLab-ID login covers every app on it.
       QA_SSO_EMAIL: ${{ secrets.QA_SSO_EMAIL }}
       QA_SSO_PASSWORD: ${{ secrets.QA_SSO_PASSWORD }}
+      QA_ORGANIZEME_EMAIL: ${{ secrets.QA_ORGANIZEME_EMAIL }}
+      QA_ORGANIZEME_PASSWORD: ${{ secrets.QA_ORGANIZEME_PASSWORD }}
+      QA_ORGANIZEME_HQ: ${{ vars.QA_ORGANIZEME_HQ }}
       # Apps with their own login.
       QA_WAYSTEWARD_EMAIL: ${{ secrets.QA_WAYSTEWARD_EMAIL }}
       QA_WAYSTEWARD_PASSWORD: ${{ secrets.QA_WAYSTEWARD_PASSWORD }}
       QA_BIZPILOT_EMAIL: ${{ secrets.QA_BIZPILOT_EMAIL }}
       QA_BIZPILOT_PASSWORD: ${{ secrets.QA_BIZPILOT_PASSWORD }}
+      # New app accounts. Shared-login apps can fall back to QA_SSO_*.
+      QA_CRAFTSUITE_EMAIL: ${{ secrets.QA_CRAFTSUITE_EMAIL }}
+      QA_CRAFTSUITE_PASSWORD: ${{ secrets.QA_CRAFTSUITE_PASSWORD }}
+      QA_COLUMNWELL_EMAIL: ${{ secrets.QA_COLUMNWELL_EMAIL }}
+      QA_COLUMNWELL_PASSWORD: ${{ secrets.QA_COLUMNWELL_PASSWORD }}
+      QA_KINDREDPAGES_EMAIL: ${{ secrets.QA_KINDREDPAGES_EMAIL }}
+      QA_KINDREDPAGES_PASSWORD: ${{ secrets.QA_KINDREDPAGES_PASSWORD }}
+      QA_PRAYERTRACKER_EMAIL: ${{ secrets.QA_PRAYERTRACKER_EMAIL }}
+      QA_PRAYERTRACKER_PASSWORD: ${{ secrets.QA_PRAYERTRACKER_PASSWORD }}
+      QA_DFE_EMAIL: ${{ secrets.QA_DFE_EMAIL }}
+      QA_DFE_PASSWORD: ${{ secrets.QA_DFE_PASSWORD }}
     steps:
       - name: Skip apps not asked for
         id: pick
@@ -101,17 +115,36 @@ jobs:
         run: npm ci
       - if: steps.pick.outputs.run == 'true'
         run: npx playwright install --with-deps chromium webkit
+      - name: Report configuration readiness
+        if: steps.pick.outputs.run == 'true'
+        env:
+          QA_CARMEN_INGEST_TOKEN: ${{ secrets.QA_CARMEN_INGEST_TOKEN }}
+        run: npm run qa:readiness
       - name: Run ${{ matrix.app }} checks
         if: steps.pick.outputs.run == 'true'
         run: npx playwright test
       - name: Run summary
         if: always() && steps.pick.outputs.run == 'true'
-        run: cat qa-results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
+        run: |
+          cat qa-results/readiness.md >> "$GITHUB_STEP_SUMMARY" || true
+          cat qa-results/summary.md >> "$GITHUB_STEP_SUMMARY" || true
       - uses: actions/upload-artifact@v4
         if: always() && steps.pick.outputs.run == 'true'
         with:
           name: qa-results-${{ matrix.app }}
           path: qa-results/
+          retention-days: 14
+      - name: Hand existing findings to Carmen
+        if: always() && steps.pick.outputs.run == 'true' && github.event_name != 'pull_request' && inputs.dry_run != 'true'
+        env:
+          QA_CARMEN_INGEST_TOKEN: ${{ secrets.QA_CARMEN_INGEST_TOKEN }}
+        run: node engine/carmen.js
+      - uses: actions/upload-artifact@v4
+        if: always() && steps.pick.outputs.run == 'true' && github.event_name != 'pull_request'
+        with:
+          name: qa-handoff-${{ matrix.app }}
+          path: qa-results/carmen.json
+          if-no-files-found: ignore
           retention-days: 14
 
   summary:

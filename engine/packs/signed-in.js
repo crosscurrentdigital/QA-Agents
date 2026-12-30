@@ -1,9 +1,9 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../test.js';
 import { recordFinding } from '../findings.js';
 import { collectPageErrors, onlyOnFirstDevice, settle } from '../helpers.js';
 import { hasHorizontalOverflow } from '../layout.js';
 import { isTablet } from '../devices.js';
-import { signedIn, loginError } from '../auth.js';
+import { signedIn, loginError, loginEvidence, isSignedOut } from '../auth.js';
 import { qaCredentials } from '../app-config.js';
 
 /**
@@ -13,7 +13,6 @@ import { qaCredentials } from '../app-config.js';
  */
 export function defineSignedInChecks(config) {
   if (!config.login) return;
-  const loginPath = config.login.path || '/login';
 
   test.describe(`${config.app}: signed in`, () => {
     test('QA account can sign in', async () => {
@@ -21,12 +20,13 @@ export function defineSignedInChecks(config) {
       test.skip(!qaCredentials(config), 'No QA login secrets for this app yet');
       const error = loginError(config.app);
       if (error) {
-        recordFinding(test.info(), {
+        await recordFinding(test.info(), {
           app: config.app,
           check: 'auth.login',
           severity: 'p1',
           title: `QA account can't sign in to ${config.app}`,
           details: '```\n' + error.slice(0, 1200) + '\n```',
+          evidence: loginEvidence(config.app),
           suggestedFix: 'Sign in by hand with the QA account. If that works, the login form changed and the QA selectors need updating.',
         });
       }
@@ -39,13 +39,13 @@ export function defineSignedInChecks(config) {
         const errors = collectPageErrors(page, config.ignoredPageErrors);
         await page.goto(path, { waitUntil: 'domcontentloaded' });
         await settle(page, 2500);
-        const onLogin = loginPath !== '/' && new URL(page.url()).pathname.startsWith(loginPath);
+        const onLogin = await isSignedOut(page, config.login);
         const signedOutCopy = config.login.signedOutText
           ? new RegExp(config.login.signedOutText, 'i').test(await page.locator('body').innerText().catch(() => ''))
           : false;
         const bounced = onLogin || signedOutCopy;
         if (bounced) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'auth.session-lost',
             subject: path,
@@ -56,7 +56,7 @@ export function defineSignedInChecks(config) {
         expect(bounced, `${path} bounced to ${page.url()}`).toBe(false);
         const text = (await page.locator('body').innerText().catch(() => '')).trim();
         if (text.length < 20) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'app.blank-page',
             subject: path,
@@ -66,7 +66,7 @@ export function defineSignedInChecks(config) {
           });
         }
         if (errors.length) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'app.page-error',
             subject: path,
@@ -76,7 +76,7 @@ export function defineSignedInChecks(config) {
           });
         }
         if (isTablet(test.info().project.name) && (await hasHorizontalOverflow(page))) {
-          recordFinding(test.info(), {
+          await recordFinding(test.info(), {
             app: config.app,
             check: 'layout.horizontal-overflow',
             subject: path,

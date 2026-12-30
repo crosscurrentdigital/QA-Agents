@@ -9,6 +9,7 @@
   },
   "scripts": {
     "test:engine": "node --test engine/__tests__/*.test.js",
+    "qa:readiness": "node engine/readiness.js",
     "qa": "playwright test",
     "qa:watchsafe": "QA_APP=watchsafe playwright test",
     "qa:watchsafe:tablets": "QA_APP=watchsafe playwright test --project='ipad*' --project='android-tablet*'",

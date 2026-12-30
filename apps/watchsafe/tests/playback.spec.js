@@ -1,4 +1,4 @@
-import { test, expect } from '@playwright/test';
+import { test, expect } from '../../../engine/test.js';
 import { recordFinding } from '../../../engine/findings.js';
 import { isIOS } from '../../../engine/devices.js';
 import {
@@ -27,7 +27,7 @@ test.describe('Video playback', () => {
     // 1. The app itself must not refuse an approved video.
     const unavailable = page.getByText(/this video isn.t available|videos are paused right now|time.s up for today/i).first();
     if (await unavailable.isVisible().catch(() => false)) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'playback.unavailable',
         title: 'An approved video shows "This video isn\'t available" to the child',
         details: `Overlay text: ${(await unavailable.innerText()).replace(/\s+/g, ' ')}. Same symptom as the Nov 8 outage.`,
@@ -39,7 +39,7 @@ test.describe('Video playback', () => {
     // 2. The player must load and report playing, or name its error.
     const result = await waitForPlayback(page, { timeout: 30_000 });
     if (apiErrors.length) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'playback.api-5xx',
         title: 'WatchSafe API returned server errors while starting a video',
         details: [...new Set(apiErrors)].map((e) => `- ${e}`).join('\n'),
@@ -47,7 +47,7 @@ test.describe('Video playback', () => {
     }
     if (result.outcome === 'bot-check') {
       // YouTube blocks datacenter IPs (GitHub runners); not a WatchSafe bug and not testable from CI.
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app, severity: 'info', check: 'playback.bot-check',
         title: 'Could not confirm playback: YouTube showed its "confirm you\'re not a bot" screen to the CI runner',
       });
@@ -55,7 +55,7 @@ test.describe('Video playback', () => {
     }
     if (result.outcome === 'error') {
       const meaning = YT_ERRORS[result.errorCode] || 'unknown error';
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'playback.player-error',
         subject: String(result.errorCode),
         title: `YouTube player reported error ${result.errorCode} (${meaning}) on an approved video`,
@@ -63,7 +63,7 @@ test.describe('Video playback', () => {
       }));
     }
     if (result.outcome === 'stalled') {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'playback.never-started',
         title: 'Approved video never started playing within 30 seconds',
         details: `Player reported ${result.events} messages, state ${result.state}, time ${result.maxTime}s, no error.`,
@@ -83,7 +83,7 @@ test.describe('Video playback', () => {
         .filter((img) => img.complete && img.naturalWidth === 0)
         .map((img) => img.closest('button').getAttribute('aria-label')));
     if (broken.length) {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         severity: 'p2',
         check: 'playback.broken-thumbnails',
         title: `${broken.length} video thumbnails fail to load in the child list`,
@@ -104,7 +104,7 @@ test.describe('Video playback', () => {
     await page.setContent(`<body style="margin:0"><iframe src="${relay}" referrerpolicy="no-referrer" width="480" height="270" allow="autoplay; encrypted-media"></iframe></body>`);
     const result = await waitForPlayback(page, { timeout: 25_000 });
     if (result.outcome === 'error') {
-      recordFinding(test.info(), finding({
+      await recordFinding(test.info(), finding({
         check: 'playback.ios-relay-error',
         subject: String(result.errorCode),
         title: `iOS relay page got YouTube error ${result.errorCode} (${YT_ERRORS[result.errorCode] || 'unknown'})`,
@@ -114,7 +114,7 @@ test.describe('Video playback', () => {
     if (result.outcome === 'stalled' && (await playerReport(page)).events === 0) {
       // Unverified: on a GitHub runner this is usually YouTube's bot screen inside the relay frame,
       // which sends no API messages. Report for a human, never as a p1 issue.
-      recordFinding(test.info(), {
+      await recordFinding(test.info(), {
         app: config.app, severity: 'info', check: 'playback.ios-relay-silent',
         title: 'iOS relay page loaded but the YouTube player sent no messages (likely CI bot check; verify on a real iPhone)',
         details: `Relay: ${relay}`,

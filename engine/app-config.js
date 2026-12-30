@@ -15,8 +15,6 @@ export const DEFAULTS = {
   ],
   healthChecks: [],
   login: null,
-  // false keeps screenshots of signed-in pages out of the uploaded run results (the repo is public).
-  shareScreenshots: true,
 };
 
 export function withDefaults(config) {
@@ -46,3 +44,4 @@ export function qaCredentials(config, env = process.env) {
 
 export const storageStatePath = (app) => `.auth/${app}.json`;
 export const loginErrorPath = (app) => `.auth/${app}-login-error.txt`;
+export const loginEvidencePath = (app) => `.auth/${app}-login-evidence.json`;

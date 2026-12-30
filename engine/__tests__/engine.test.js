@@ -85,7 +85,7 @@ test('reporter files new findings, skips fresh repeats, comments on stale ones',
   assert.deepEqual(results.map((r) => r.action), ['skipped', 'commented', 'created']);
   const created = calls.find((c) => c.method === 'POST' && c.url.endsWith('/issues'));
   assert.equal(fingerprintFromBody(created.body.body), 'cccccccccccccccc');
-  assert.deepEqual(created.body.labels, ['qa-agent', 'qa-p0']);
+  assert.deepEqual(created.body.labels, ['qa-agent', 'qa-p0', 'forge', 'fix']);
 });
 
 test('escape watcher catches a new window and an off-site navigation', async () => {
